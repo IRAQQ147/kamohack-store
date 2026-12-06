@@ -1,209 +1,100 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KAMOHACK STORE</title> 
-<h1>TEST KAMOHACK</h1>
-
-<link rel="stylesheet" href="style.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-
-<style>
-body{
-margin:0;
-font-family:'Cairo',sans-serif;
-background:#0d1117;
-color:white;
-}
-</style>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استوديو بناء المواقع متعدد الملفات</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
-
 <body>
-
-<!-- شاشة البداية -->
-
-<div id="splash">
-
-<img src="logo.png" class="logo">
-
-<h1>KAMOHACK STORE</h1>
-
-<p>Premium IPA Library</p>
-
-<div class="loading"></div>
-
-</div>
-
-<!-- الهيدر -->
-
-<header>
-
-<div class="header">
-
-<img src="logo.png" class="header-logo">
-
-<div class="search">
-
-<input type="text"
-placeholder="ابحث عن تطبيق أو لعبة...">
-
-</div>
-
-<button id="darkMode">
-
-🌙
-
-</button>
-
-</div>
-
-</header>
-
-<!-- الأقسام -->
-
-<section class="categories">
-
-<button class="active">الكل</button>
-
-<button>الألعاب</button>
-
-<button>الألعاب المحذوفة</button>
-
-<button>التطبيقات المعدلة</button>
-
-<button>التواصل الاجتماعي</button>
-
-<button>الموسيقى</button>
-
-<button>الفيديو</button>
-
-<button>التصميم</button>
-
-<button>التصوير</button>
-
-<button>الإنتاجية</button>
-
-<button>التعليم</button>
-
-<button>الأدوات</button>
-
-<button>الترفيه</button>
-
-<button>الذكاء الاصطناعي</button>
-
-<button>المطورين</button>
-
-<button>أحدث الإضافات</button>
-
-</section>
-
-<!-- أحدث التطبيقات -->
-
-<section class="title">
-
-<h2>🔥 أحدث التطبيقات</h2>
-
-</section>
-
-<!-- التطبيقات -->
-
-<section class="apps">
-
-<div class="card">
-
-<img src="icons/tiktok.png">
-
-<h3>TikTok</h3>
-
-<p>الإصدار 41.5</p>
-
-<p>420 MB</p>
-
-<a href="apps/TikTok.ipa">
-
-تحميل IPA
-
-</a>
-
-</div>
-
-<div class="card">
-
-<img src="icons/youtube.png">
-
-<h3>YouTube</h3>
-
-<p>الإصدار 20.10</p>
-
-<p>180 MB</p>
-
-<a href="apps/YouTube.ipa">
-
-تحميل IPA
-
-</a>
-
-</div>
-
-<div class="card">
-
-<img src="icons/instagram.png">
-
-<h3>Instagram</h3>
-
-<p>الإصدار 390</p>
-
-<p>320 MB</p>
-
-<a href="apps/Instagram.ipa">
-
-تحميل IPA
-
-</a>
-
-</div>
-
-</section>
-
-<!-- الأكثر تحميلاً -->
-
-<section class="title">
-
-<h2>⭐ الأكثر تحميلاً</h2>
-
-</section>
-
-<div class="apps">
-
-<!-- سيتم إضافتها بالجافاسكربت -->
-
-</div>
-
-<!-- زر الدعم -->
-
-<a href="#" class="support">
-
-الدعم الفني
-
-</a>
-
-<!-- الفوتر -->
-
-<footer>
-
-<p>
-
-© 2026 KAMOHACK STORE
-
-</p>
-
-</footer>
-
-<!-- <script src="script.js"></script> -->
-
+  <div id="centerFloatingBox" class="center-floating-box" role="status" aria-live="polite">
+    <span class="center-floating-text">تم تطوير موقع بواسطة رواد عبدالله هاشم</span>
+    <button id="closeCenterBtn" class="icon-btn" type="button" aria-label="إغلاق">×</button>
+  </div>
+
+  <header class="topbar">
+    <div class="brand-wrap">
+      <h1>استوديو بناء المواقع المجاني </h1>
+      <span class="badge">متعدد الملفات</span>
+    </div>
+
+    <div class="toolbar-group">
+      <button id="undoBtn" class="btn btn-ghost" type="button">تراجع</button>
+      <button id="redoBtn" class="btn btn-ghost" type="button">إعادة</button>
+      <button data-viewport="100%" class="btn btn-ghost vp-btn active" type="button">سطح مكتب</button>
+      <button data-viewport="768px" class="btn btn-ghost vp-btn" type="button">تابلت</button>
+      <button data-viewport="390px" class="btn btn-ghost vp-btn" type="button">جوال</button>
+      <button id="exportBtn" class="btn btn-primary" type="button">تصدير الملفات</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <section class="panel">
+        <h2>إعدادات الموقع</h2>
+        <label class="field">
+          <span>اسم المشروع</span>
+          <input id="siteTitleInput" type="text" />
+        </label>
+        <label class="field">
+          <span>اللون الأساسي</span>
+          <input id="accentInput" type="color" />
+        </label>
+        <label class="field">
+          <span>خلفية الصفحة المولّدة</span>
+          <input id="bgInput" type="color" />
+        </label>
+      </section>
+
+      <section class="panel">
+        <h2>إضافة قسم</h2>
+        <div class="add-grid">
+          <button data-add="hero" class="btn btn-secondary" type="button">+ واجهة رئيسية</button>
+          <button data-add="features" class="btn btn-secondary" type="button">+ ميزات</button>
+          <button data-add="pricing" class="btn btn-secondary" type="button">+ باقات</button>
+          <button data-add="faq" class="btn btn-secondary" type="button">+ أسئلة شائعة</button>
+          <button data-add="contact" class="btn btn-secondary" type="button">+ تواصل</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>الأقسام الحالية</h2>
+        <div id="sectionsList" class="sections-list"></div>
+      </section>
+    </aside>
+
+    <section class="canvas-pane">
+      <div class="canvas-shell">
+        <iframe id="previewFrame" title="معاينة الموقع"></iframe>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <section class="panel">
+        <h2>خصائص القسم المحدد</h2>
+        <div id="inspectorBody" class="inspector-body"></div>
+      </section>
+    </aside>
+  </main>
+
+  <div id="exportModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>ملفات المشروع المولّدة</h2>
+        <button id="closeExportBtn" class="icon-btn" type="button">×</button>
+      </div>
+
+      <div id="exportTabs" class="export-tabs"></div>
+      <pre id="exportCode" class="code-view"></pre>
+
+      <div class="modal-actions">
+        <button id="copyFileBtn" class="btn btn-secondary" type="button">نسخ الملف الحالي</button>
+        <button id="downloadFileBtn" class="btn btn-primary" type="button">تنزيل الملف الحالي</button>
+        <button id="downloadAllBtn" class="btn btn-primary" type="button">تنزيل كل الملفات</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
 </body>
-
 </html>
