@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>استوديو بناء المواقع المتعددة الملفات</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20" />
 </head>
-<body data-theme="midnight">
+<body class="studio-body">
   <div id="centerFloatingBox" class="center-floating-box" role="status" aria-live="polite">
     <span class="center-floating-text">تم تطوير موقع بواسطة رواد عبدالله هاشم</span>
     <button id="closeCenterBtn" class="icon-btn" type="button" aria-label="إخفاء العبارة">×</button>
@@ -14,23 +14,25 @@
 
   <header class="topbar">
     <div class="brand-wrap">
-      <svg class="studio-logo" width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <svg class="studio-logo" width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
         <defs>
-          <linearGradient id="studioLogoGrad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+          <linearGradient id="topLogoGrad" x1="2" y1="2" x2="32" y2="32" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#38bdf8" />
             <stop offset="55%" stop-color="#2dd4bf" />
-            <stop offset="100%" stop-color="#a855f7" />
+            <stop offset="100%" stop-color="#c084fc" />
           </linearGradient>
         </defs>
-        <rect x="2" y="2" width="28" height="28" rx="9" fill="url(#studioLogoGrad)" />
-        <path d="M10 11.5L16 8L22 11.5V20.5L16 24L10 20.5V11.5Z" stroke="#041322" stroke-width="2.2" stroke-linejoin="round" />
-        <circle cx="16" cy="16" r="2.6" fill="#041322" />
+        <rect x="2" y="2" width="30" height="30" rx="10" fill="url(#topLogoGrad)" />
+        <path d="M11 12L17 8.5L23 12V22L17 25.5L11 22V12Z" stroke="#041322" stroke-width="2.2" stroke-linejoin="round" />
+        <circle cx="17" cy="17" r="2.8" fill="#041322" />
       </svg>
       <h1>استوديو بناء المواقع</h1>
       <span class="badge">ملفات متعددة</span>
     </div>
 
     <div class="toolbar-group">
+      <button id="openAuthBtn" class="btn btn-purple" type="button">تسجيل الدخول</button>
+      <span id="authStatusPill" class="auth-pill">وضع الضيف</span>
       <button class="btn btn-ghost vp-btn active" data-viewport="100%" type="button">سطح المكتب</button>
       <button class="btn btn-ghost vp-btn" data-viewport="768px" type="button">جهاز لوحي</button>
       <button class="btn btn-ghost vp-btn" data-viewport="390px" type="button">هاتف</button>
@@ -45,6 +47,10 @@
       <section class="panel">
         <h2>إعدادات الموقع</h2>
         <label class="field">
+          <span>قالب البدء</span>
+          <select id="presetSelect"></select>
+        </label>
+        <label class="field">
           <span>عنوان الموقع</span>
           <input id="siteTitleInput" type="text" placeholder="اكتب اسم المشروع" />
         </label>
@@ -56,13 +62,19 @@
           <span>لون الخلفية</span>
           <input id="bgInput" type="color" />
         </label>
+        <label class="field">
+          <span>نوع الخط</span>
+          <select id="fontSelect"></select>
+        </label>
       </section>
 
       <section class="panel">
         <h2>إضافة قسم</h2>
-        <div class="add-grid">
+        <div id="addSectionGrid" class="add-grid">
           <button class="btn btn-secondary" data-add="hero" type="button">+ واجهة رئيسية</button>
           <button class="btn btn-secondary" data-add="features" type="button">+ ميزات</button>
+          <button class="btn btn-secondary" data-add="stats" type="button">+ إحصائيات</button>
+          <button class="btn btn-secondary" data-add="gallery" type="button">+ معرض أعمال</button>
           <button class="btn btn-secondary" data-add="pricing" type="button">+ باقات</button>
           <button class="btn btn-secondary" data-add="faq" type="button">+ أسئلة شائعة</button>
           <button class="btn btn-secondary" data-add="contact" type="button">+ تواصل</button>
@@ -89,6 +101,43 @@
     </aside>
   </main>
 
+  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal auth-card">
+      <div class="modal-head">
+        <h2 id="authModalTitle">تسجيل الدخول الرسمي</h2>
+        <button id="closeAuthBtn" class="icon-btn" type="button">✕</button>
+      </div>
+      <p class="auth-hint">سجّل دخولك لحفظ هوية الحساب والصلاحية داخل الاستوديو.</p>
+      <form id="authForm">
+        <label class="field">
+          <span>الاسم الكامل</span>
+          <input id="authNameInput" type="text" placeholder="مثال: رواد عبدالله" required />
+        </label>
+        <label class="field">
+          <span>البريد الإلكتروني الرسمي</span>
+          <input id="authEmailInput" type="email" placeholder="name@domain.com" required />
+        </label>
+        <label class="field">
+          <span>كلمة المرور</span>
+          <input id="authPasswordInput" type="password" placeholder="••••••" required />
+        </label>
+        <label class="field">
+          <span>الدور والصلاحية</span>
+          <select id="authRoleSelect">
+            <option value="مدير النظام">مدير النظام</option>
+            <option value="مطوّر واجهات">مطوّر واجهات</option>
+            <option value="محرر محتوى">محرر محتوى</option>
+          </select>
+        </label>
+        <div id="authErrorMsg" class="auth-error"></div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">دخول رسمي</button>
+          <button type="button" id="logoutBtn" class="btn btn-secondary">تسجيل خروج</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="exportModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
     <div class="modal">
       <div class="modal-head">
@@ -105,6 +154,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=20"></script>
 </body>
 </html>
