@@ -240,7 +240,7 @@ function renderInspector() {
 
 function renderExportModal() {
   if (!exportModal || !exportTabs || !exportCode) return;
-  const { files, audit } = compileProject(state);
+  const { files } = compileProject(state);
   const fileNames = Object.keys(files);
 
   if (!fileNames.includes(activeExportFile)) {
@@ -260,12 +260,7 @@ function renderExportModal() {
     exportTabs.appendChild(btn);
   });
 
-  const warningSummary =
-    audit?.warnings && audit.warnings.length
-      ? `/* تنبيهات التدقيق: ${audit.warnings.join(" | ")} */\n\n`
-      : "";
-
-  exportCode.textContent = warningSummary + (files[activeExportFile] || "");
+  exportCode.textContent = files[activeExportFile] || "";
 }
 
 function downloadFile(fileName, content) {
