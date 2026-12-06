@@ -84,6 +84,12 @@ function openAuthModal() {
   authModal.classList.add("open");
 }
 
+function autoOpenAuthIfGuest() {
+  if (!session && authModal && !authModal.classList.contains("open")) {
+    openAuthModal();
+  }
+}
+
 function commit(mutator) {
   undoStack.push(JSON.stringify(state));
   if (undoStack.length > MAX_HISTORY) undoStack.shift();
@@ -310,7 +316,10 @@ document.getElementById("redoBtn")?.addEventListener("click", () => {
 });
 
 document.getElementById("openAuthBtn")?.addEventListener("click", openAuthModal);
-document.getElementById("closeAuthBtn")?.addEventListener("click", () => authModal?.classList.remove("open"));
+document.getElementById("closeAuthBtn")?.addEventListener("click", () => {
+  authModal?.classList.remove("open");
+  renderAuthStatus();
+});
 
 authForm?.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -333,8 +342,8 @@ authForm?.addEventListener("submit", (e) => {
 document.getElementById("logoutBtn")?.addEventListener("click", () => {
   session = saveSession(null);
   if (authErrorMsg) authErrorMsg.textContent = "";
-  authModal?.classList.remove("open");
   renderAuthStatus();
+  openAuthModal();
 });
 
 document.getElementById("exportBtn")?.addEventListener("click", () => {
@@ -368,3 +377,4 @@ document.getElementById("closeCenterBtn")?.addEventListener("click", () => {
 });
 
 render();
+autoOpenAuthIfGuest();
