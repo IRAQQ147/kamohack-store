@@ -6,10 +6,8 @@ import {
   normalizeState
 } from "./state.js";
 
-export const COMPILER_VERSION = "3.1.0-colorful";
-
-export function escapeHtml(value) {
-  return String(value ?? "")
+function esc(str) {
+  return String(str ?? "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
@@ -17,63 +15,63 @@ export function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-export function escapeAttr(value) {
-  return escapeHtml(value).replaceAll("`", "&#96;");
-}
-
-export function slugifyAnchor(text, fallback = "section") {
-  const cleaned = String(text ?? "")
+function slug(text, fallback = "sec") {
+  const s = String(text ?? "")
     .trim()
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s_-]/gu, "")
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
-  return cleaned || fallback;
+  return s || fallback;
 }
 
-export function resolveFontStack(presetId) {
-  return (FONT_PRESETS[presetId] || FONT_PRESETS.system).stack;
-}
-
-export function renderBrandLogoMarkup(siteTitle) {
-  return `<div class="brand-mark">
-    <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="brandGrad" x1="2" y1="2" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="var(--accent)" />
-          <stop offset="55%" stop-color="#2dd4bf" />
-          <stop offset="100%" stop-color="#c084fc" />
-        </linearGradient>
-      </defs>
-      <rect x="2" y="2" width="30" height="30" rx="10" fill="url(#brandGrad)" />
-      <path d="M11 12L17 8.5L23 12V22L17 25.5L11 22V12Z" stroke="#041322" stroke-width="2.2" stroke-linejoin="round" />
-      <circle cx="17" cy="17" r="2.8" fill="#041322" />
-    </svg>
-    <span class="brand-title">${escapeHtml(siteTitle)}</span>
+function brandLogo(title) {
+  return `<div class="brand">
+    <span class="brand-hex" aria-hidden="true"></span>
+    <span>${esc(title)}</span>
   </div>`;
 }
 
-export function compileStylesheet(state) {
-  const clean = normalizeState(state);
-  const fontStack = resolveFontStack(clean.fontPreset);
-
-  return `:root {
-  --bg: ${clean.bg};
-  --accent: ${clean.accent};
-  --accent-2: #2dd4bf;
-  --accent-3: #c084fc;
-  --font: ${fontStack};
-  --surface: color-mix(in oklab, #ffffff 7%, var(--bg));
-  --surface-2: color-mix(in oklab, #ffffff 13%, var(--bg));
-  --border: color-mix(in oklab, #ffffff 18%, transparent);
-  --text: #f8fafc;
-  --muted: #cbd5e1;
-  --accent-ink: #041824;
-  --glow: color-mix(in oklch, var(--accent) 32%, transparent);
+function splitPair(line, idx) {
+  const raw = String(line ?? "").trim();
+  const seps = [" — ", " - ", " – "];
+  for (const sep of seps) {
+    const pos = raw.indexOf(sep);
+    if (pos > 0 && pos < raw.length - 1) {
+      return {
+        head: raw.slice(0, pos).trim(),
+        sub: raw.slice(pos + sep.length).trim()
+      };
+    }
+  }
+  return { head: `0${idx + 1}`, sub: raw };
 }
 
-* {
+export function compileProject(rawState) {
+  const state = normalizeState(rawState);
+  const visibleSections = state.sections.filter((s) => s.visible !== false);
+  const fontStack = (FONT_PRESETS[state.fontPreset] || FONT_PRESETS.system).stack;
+
+  const css = `:root {
+  --bg-dark: ${state.bg};
+  --bg-light: #f5f1ea;
+  --accent: ${state.accent};
+  --accent-soft: color-mix(in oklab, var(--accent) 16%, transparent);
+  --surface-dark: color-mix(in oklab, #ffffff 6%, var(--bg-dark));
+  --surface-dark-2: color-mix(in oklab, #ffffff 11%, var(--bg-dark));
+  --surface-light: #ffffff;
+  --ink-dark: #f8fafc;
+  --muted-dark: #cbd5e1;
+  --ink-light: #12151c;
+  --muted-light: #4b5563;
+  --line-dark: rgba(255, 255, 255, 0.12);
+  --line-light: rgba(18, 21, 28, 0.12);
+  --font: ${fontStack};
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after {
   box-sizing: border-box;
   font-family: var(--font);
 }
@@ -84,50 +82,42 @@ html {
 
 body {
   margin: 0;
-  min-height: 100dvh;
-  color: var(--text);
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(circle at 12% 10%, color-mix(in oklch, var(--accent) 26%, transparent), transparent 40%),
-    radial-gradient(circle at 88% 14%, color-mix(in oklch, var(--accent-2) 22%, transparent), transparent 42%),
-    radial-gradient(circle at 50% 95%, color-mix(in oklch, var(--accent-3) 18%, transparent), transparent 45%);
+  background: var(--bg-dark);
+  color: var(--ink-dark);
   line-height: 1.65;
-  padding: 24px 16px 56px;
-}
-
-.wrap {
-  max-width: 1040px;
-  margin: 0 auto;
-  display: grid;
-  gap: 20px;
+  overflow-x: clip;
 }
 
 .nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 20px;
-  border-radius: 20px;
-  background: linear-gradient(120deg, color-mix(in oklab, var(--accent) 14%, var(--surface)), color-mix(in oklab, var(--accent-3) 10%, var(--surface)));
-  border: 1px solid color-mix(in oklab, var(--accent) 35%, var(--border));
-  box-shadow: 0 14px 34px rgba(2, 6, 23, 0.35);
+  padding: 14px 24px;
+  background: color-mix(in oklab, var(--bg-dark) 88%, transparent);
+  border-bottom: 1px solid var(--line-dark);
+  backdrop-filter: blur(12px);
 }
 
-.brand-mark {
+.brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  font-weight: 900;
+  font-size: 1.05rem;
+  color: var(--ink-dark);
 }
 
-.brand-title {
-  font-weight: 900;
-  font-size: 1.08rem;
-  background: linear-gradient(90deg, #ffffff, var(--accent), var(--accent-2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.brand-hex {
+  width: 14px;
+  height: 14px;
+  transform: rotate(45deg);
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
 }
 
 .nav-links {
@@ -138,160 +128,418 @@ body {
 
 .nav-links a {
   text-decoration: none;
-  color: var(--muted);
+  color: var(--muted-dark);
   font-size: 0.85rem;
   font-weight: 700;
   padding: 6px 12px;
-  border-radius: 10px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  transition: transform 0.16s ease, color 0.18s ease, border-color 0.18s ease;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: color 0.25s var(--ease-smooth), border-color 0.25s var(--ease-smooth), background 0.25s var(--ease-smooth), transform 0.25s var(--ease-smooth);
 }
 
 .nav-links a:hover {
   color: var(--accent);
-  border-color: var(--accent);
+  border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+  background: var(--surface-dark-2);
   transform: translateY(-1px);
 }
 
-.block {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  padding: 26px 24px;
-  box-shadow: 0 18px 42px rgba(2, 6, 23, 0.34);
+.sec {
+  position: relative;
+  padding: 64px 22px;
+  transition: background 0.35s var(--ease-smooth), color 0.35s var(--ease-smooth);
 }
 
-.block[data-type="hero"] {
+.sec-tone-dark {
   background:
-    radial-gradient(circle at 90% 15%, color-mix(in oklch, var(--accent) 26%, transparent), transparent 48%),
-    linear-gradient(135deg, color-mix(in oklab, var(--accent-3) 14%, var(--surface-2)), var(--surface));
-  border-color: color-mix(in oklab, var(--accent) 45%, var(--border));
-  padding: 34px 26px;
+    radial-gradient(circle at 85% 15%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 45%),
+    var(--bg-dark);
+  color: var(--ink-dark);
+  border-bottom: 1px solid var(--line-dark);
 }
 
-.block[data-layout="compact"] {
-  padding: 20px;
+.sec-tone-light {
+  background:
+    radial-gradient(circle at 15% 15%, color-mix(in oklab, var(--accent) 12%, transparent), transparent 45%),
+    var(--bg-light);
+  color: var(--ink-light);
+  border-bottom: 1px solid var(--line-light);
 }
 
-.tag {
-  display: inline-block;
-  margin-bottom: 10px;
-  padding: 4px 11px;
-  border-radius: 999px;
-  font-size: 0.76rem;
+.sec-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.65s var(--ease-smooth), transform 0.65s var(--ease-smooth);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
   font-weight: 800;
+  letter-spacing: 0.04em;
   color: var(--accent);
-  background: color-mix(in oklch, var(--accent) 16%, transparent);
-  border: 1px solid color-mix(in oklch, var(--accent) 34%, transparent);
+  margin-bottom: 12px;
 }
 
-.block h1,
-.block h2 {
-  margin: 0 0 10px;
-  line-height: 1.3;
+.eyebrow::before {
+  content: "";
+  width: 18px;
+  height: 2px;
+  background: var(--accent);
 }
 
-.block h1 {
-  font-size: clamp(1.55rem, 3vw, 2.3rem);
+.sec h1, .sec h2 {
+  margin: 0 0 14px;
+  line-height: 1.22;
+}
+
+.sec h1 {
+  font-size: clamp(1.9rem, 4.2vw, 3.1rem);
   font-weight: 900;
 }
 
-.block h2 {
-  font-size: clamp(1.2rem, 2.1vw, 1.68rem);
+.sec h2 {
+  font-size: clamp(1.4rem, 2.6vw, 2.15rem);
   font-weight: 800;
 }
 
-.block p {
-  margin: 0 0 16px;
-  color: var(--muted);
-  max-width: 70ch;
+.lead {
+  margin: 0 0 24px;
+  max-width: 66ch;
+  font-size: 0.98rem;
+}
+
+.sec-tone-dark .lead { color: var(--muted-dark); }
+.sec-tone-light .lead { color: var(--muted-light); }
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.filter-btn {
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  opacity: 0.72;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.22s var(--ease-smooth);
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+  opacity: 1;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #111318;
 }
 
 .items-stack {
   display: grid;
-  gap: 10px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 22px;
 }
 
 .items-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.card {
+  border-radius: 16px;
+  padding: 18px;
+  transition: transform 0.28s var(--ease-smooth), border-color 0.28s var(--ease-smooth), box-shadow 0.28s var(--ease-smooth);
+}
+
+.sec-tone-dark .card {
+  background: var(--surface-dark);
+  border: 1px solid var(--line-dark);
+}
+
+.sec-tone-light .card {
+  background: var(--surface-light);
+  border: 1px solid var(--line-light);
+  box-shadow: 0 10px 28px rgba(18, 21, 28, 0.06);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+}
+
+.card.is-filtered-out {
+  display: none;
+}
+
+.stat-num {
+  font-size: 1.7rem;
+  font-weight: 900;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.cap-row {
+  cursor: pointer;
+}
+
+.cap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
+  font-weight: 800;
+  font-size: 1rem;
 }
 
-.item {
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: linear-gradient(180deg, var(--surface-2), var(--surface));
-  border: 1px solid var(--border);
-  border-inline-start: 4px solid var(--accent);
-  font-weight: 600;
+.cap-num {
+  color: var(--accent);
+  font-weight: 900;
+  margin-inline-end: 8px;
 }
 
-.cta {
+.cap-body {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  opacity: 0.88;
+}
+
+.btn-gold {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 11px 18px;
-  border-radius: 12px;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 10px;
   border: 0;
   text-decoration: none;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: var(--accent-ink);
+  background: var(--accent);
+  color: #111318;
   font-weight: 800;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   cursor: pointer;
-  box-shadow: 0 10px 24px var(--glow);
+  transition: transform 0.22s var(--ease-smooth), filter 0.22s var(--ease-smooth);
+}
+
+.btn-gold:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.contact-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 780px) {
+  .contact-wrap { grid-template-columns: 1fr; }
+}
+
+.info-box {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface-dark);
+  border: 1px solid var(--line-dark);
+  margin-bottom: 10px;
+  font-size: 0.9rem;
 }
 
 form {
   display: grid;
   gap: 12px;
-  max-width: 480px;
-  margin-bottom: 12px;
 }
 
-input,
-textarea {
+input, textarea {
   width: 100%;
   padding: 11px 13px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: 0.92rem;
+  border-radius: 10px;
+  border: 1px solid var(--line-dark);
+  background: var(--surface-dark-2);
+  color: var(--ink-dark);
+  font-size: 0.9rem;
 }
 
-.form-note {
+.note {
   margin: 0;
   font-size: 0.88rem;
   font-weight: 800;
   color: var(--accent);
 }
-`;
-}
 
-export function compileRuntimeScript() {
-  return `document.querySelectorAll("[data-contact-form]").forEach((form) => {
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
+footer {
+  padding: 20px 24px;
+  background: var(--bg-dark);
+  color: var(--muted-dark);
+  border-top: 1px solid var(--line-dark);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.84rem;
+}
+`;
+
+  const navLinks = visibleSections
+    .map((sec, i) => {
+      const id = slug(sec.id, `sec-${i + 1}`);
+      return `<a href="#${esc(id)}">${esc(SECTION_LABELS[sec.type] || sec.heading || `قسم ${i + 1}`)}</a>`;
+    })
+    .join("\n      ");
+
+  const sectionsHtml = visibleSections
+    .map((sec, i) => {
+      const id = slug(sec.id, `sec-${i + 1}`);
+      const toneClass = i % 2 === 1 ? "sec-tone-light" : "sec-tone-dark";
+      const hTag = sec.type === "hero" ? "h1" : "h2";
+      const layout = sec.layout || LAYOUT_MODES.STACKED;
+      const listClass = layout === LAYOUT_MODES.GRID ? "items-grid" : "items-stack";
+      const label = SECTION_LABELS[sec.type] || sec.type;
+
+      let filterBar = "";
+      if (sec.type === "gallery" && sec.items.length) {
+        filterBar = `<div class="filter-bar" data-gallery-filters>
+          <button type="button" class="filter-btn active" data-filter="all">الكل</button>
+          <button type="button" class="filter-btn" data-filter="شركات">مواقع شركات</button>
+          <button type="button" class="filter-btn" data-filter="متاجر">متاجر رقمية</button>
+          <button type="button" class="filter-btn" data-filter="منصات">منصات ولوحات</button>
+        </div>`;
+      }
+
+      let bodyContent = "";
+      if (sec.type === "contact") {
+        const infoCards = (sec.items || [])
+          .map((line) => `<div class="info-box">${esc(line)}</div>`)
+          .join("\n");
+        bodyContent = `<div class="contact-wrap">
+          <div>${infoCards}</div>
+          <form data-site-form>
+            <input type="text" placeholder="الاسم الكامل" required />
+            <input type="email" placeholder="البريد الإلكتروني" required />
+            <textarea placeholder="اكتب فكرة الموقع أو المزايا المطلوبة..." required></textarea>
+            <button class="btn-gold" type="submit">${esc(sec.cta || "إرسال طلب الموقع")}</button>
+            <p class="note" data-form-note></p>
+          </form>
+        </div>`;
+      } else if (Array.isArray(sec.items) && sec.items.length) {
+        if (sec.type === "about" || sec.type === "standards") {
+          bodyContent = `<div class="${listClass}">${sec.items
+            .map((it, idx) => {
+              const p = splitPair(it, idx);
+              return `<article class="card"><div class="stat-num">${esc(p.head)}</div><div>${esc(p.sub)}</div></article>`;
+            })
+            .join("\n")}</div>`;
+        } else if (sec.type === "capabilities") {
+          bodyContent = `<div class="${listClass}">${sec.items
+            .map((it, idx) => {
+              const colonPos = it.indexOf(":");
+              const titlePart = colonPos > 0 ? it.slice(0, colonPos).trim() : it;
+              const descPart = colonPos > 0 ? it.slice(colonPos + 1).trim() : "تفاصيل متكاملة ضمن مرحلة البناء والتجهيز.";
+              return `<article class="card cap-row" data-cap-toggle>
+                <div class="cap-head"><span><span class="cap-num">0${idx + 1}</span>${esc(titlePart)}</span><span>+</span></div>
+                <div class="cap-body">${esc(descPart)}</div>
+              </article>`;
+            })
+            .join("\n")}</div>`;
+        } else {
+          bodyContent = `<div class="${listClass}">${sec.items
+            .map((it, idx) => {
+              const p = splitPair(it, idx);
+              return `<article class="card" data-filter-text="${esc(it)}"><div class="cap-head">${esc(p.head)}</div><p class="lead" style="margin:8px 0 0;">${esc(p.sub)}</p></article>`;
+            })
+            .join("\n")}</div>`;
+        }
+      }
+
+      const ctaBtn =
+        sec.type !== "contact" && sec.cta
+          ? `<div style="margin-top:8px;"><a class="btn-gold" href="#${esc(id)}">${esc(sec.cta)}</a></div>`
+          : "";
+
+      return `<section id="${esc(id)}" class="sec ${toneClass}" data-type="${esc(sec.type)}" data-layout="${esc(layout)}">
+  <div class="sec-inner reveal">
+    <div class="eyebrow">${esc(label)}</div>
+    <${hTag}>${esc(sec.heading)}</${hTag}>
+    <p class="lead">${esc(sec.body)}</p>
+    ${filterBar}
+    ${bodyContent}
+    ${ctaBtn}
+  </div>
+</section>`;
+    })
+    .join("\n");
+
+  const js = `const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("is-visible");
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+document.querySelectorAll("[data-cap-toggle]").forEach((card) => {
+  card.addEventListener("click", () => {
+    const body = card.querySelector(".cap-body");
+    if (body) {
+      body.style.display = body.style.display === "none" ? "block" : "none";
+    }
+  });
+});
+
+document.querySelectorAll("[data-gallery-filters]").forEach((bar) => {
+  const section = bar.closest("section");
+  const cards = section ? Array.from(section.querySelectorAll("[data-filter-text]")) : [];
+  bar.querySelectorAll(".filter-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      bar.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const key = btn.getAttribute("data-filter") || "all";
+      cards.forEach((card) => {
+        const text = card.getAttribute("data-filter-text") || "";
+        const match = key === "all" || text.includes(key);
+        card.classList.toggle("is-filtered-out", !match);
+      });
+    });
+  });
+});
+
+document.querySelectorAll("[data-site-form]").forEach((form) => {
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
     const note = form.querySelector("[data-form-note]");
-    if (note) note.textContent = "تم استلام رسالتك بنجاح.";
+    if (note) note.textContent = "تم استلام طلب الموقع بنجاح.";
     form.reset();
   });
 });
 `;
-}
 
-export function compileDataJson(state, visibleSections) {
-  const presetInfo = STARTER_PRESETS[state.presetId] || STARTER_PRESETS.landing;
-  return JSON.stringify(
+  const presetTitle = (STARTER_PRESETS[state.presetId] || STARTER_PRESETS.webstudio).title;
+  const dataJson = JSON.stringify(
     {
-      compilerVersion: COMPILER_VERSION,
       siteTitle: state.siteTitle,
-      preset: presetInfo.title,
+      preset: presetTitle,
       accent: state.accent,
       bg: state.bg,
       fontPreset: state.fontPreset,
@@ -300,80 +548,31 @@ export function compileDataJson(state, visibleSections) {
     null,
     2
   );
-}
 
-export function compileProject(rawState) {
-  const state = normalizeState(rawState);
-  const visibleSections = state.sections.filter((sec) => sec.visible !== false);
-
-  const navLinks = visibleSections
-    .map((sec, idx) => {
-      const id = slugifyAnchor(sec.id, `sec-${idx + 1}`);
-      return `<a href="#${escapeAttr(id)}">${escapeHtml(sec.heading || SECTION_LABELS[sec.type] || `قسم ${idx + 1}`)}</a>`;
-    })
-    .join("\n      ");
-
-  const sectionsHtml = visibleSections
-    .map((sec, idx) => {
-      const id = slugifyAnchor(sec.id, `sec-${idx + 1}`);
-      const hTag = sec.type === "hero" ? "h1" : "h2";
-      const layout = sec.layout || LAYOUT_MODES.STACKED;
-      const listClass = layout === LAYOUT_MODES.GRID ? "items-grid" : "items-stack";
-      const label = SECTION_LABELS[sec.type] || sec.type;
-
-      const itemsHtml =
-        sec.type !== "contact" && Array.isArray(sec.items) && sec.items.length
-          ? `<div class="${listClass}">${sec.items.map((it) => `<div class="item">${escapeHtml(it)}</div>`).join("")}</div>`
-          : "";
-
-      const contactHtml =
-        sec.type === "contact"
-          ? `<form data-contact-form>
-               <input type="text" placeholder="الاسم" required />
-               <textarea placeholder="الرسالة" required></textarea>
-               <button class="cta" type="submit">${escapeHtml(sec.cta || "إرسال")}</button>
-               <p class="form-note" data-form-note></p>
-             </form>`
-          : "";
-
-      const ctaHtml =
-        sec.type !== "contact" && sec.cta
-          ? `<a class="cta" href="#${escapeAttr(id)}">${escapeHtml(sec.cta)}</a>`
-          : "";
-
-      return `<section id="${escapeAttr(id)}" class="block" data-type="${escapeAttr(sec.type)}" data-layout="${escapeAttr(layout)}">
-  <span class="tag">${escapeHtml(label)}</span>
-  <${hTag}>${escapeHtml(sec.heading)}</${hTag}>
-  <p>${escapeHtml(sec.body)}</p>
-  ${itemsHtml}
-  ${contactHtml}
-  ${ctaHtml}
-</section>`;
-    })
-    .join("\n");
-
-  const css = compileStylesheet(state);
-  const js = compileRuntimeScript();
-  const dataJson = compileDataJson(state, visibleSections);
+  const footerHtml = `<footer>
+    <span>${esc(state.siteTitle)} — ${esc(presetTitle)}</span>
+    <span>الأقسام الظاهرة: ${visibleSections.length} | اللون: ${esc(state.accent)}</span>
+  </footer>`;
 
   const html = `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(state.siteTitle)}</title>
+  <title>${esc(state.siteTitle)}</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="wrap">
-    <nav class="nav">
-      ${renderBrandLogoMarkup(state.siteTitle)}
-      <div class="nav-links">
-      ${navLinks}
-      </div>
-    </nav>
+  <nav class="nav">
+    ${brandLogo(state.siteTitle)}
+    <div class="nav-links">
+    ${navLinks}
+    </div>
+  </nav>
+  <main>
 ${sectionsHtml}
   </main>
+  ${footerHtml}
   <script type="module" src="app.js"></script>
 </body>
 </html>`;
@@ -383,19 +582,20 @@ ${sectionsHtml}
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(state.siteTitle)}</title>
+  <title>${esc(state.siteTitle)}</title>
   <style>${css}</style>
 </head>
 <body>
-  <main class="wrap">
-    <nav class="nav">
-      ${renderBrandLogoMarkup(state.siteTitle)}
-      <div class="nav-links">
-      ${navLinks}
-      </div>
-    </nav>
+  <nav class="nav">
+    ${brandLogo(state.siteTitle)}
+    <div class="nav-links">
+    ${navLinks}
+    </div>
+  </nav>
+  <main>
 ${sectionsHtml}
   </main>
+  ${footerHtml}
   <script>${js}</script>
 </body>
 </html>`;
