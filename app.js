@@ -7,20 +7,25 @@ import {
   cloneSection,
   createSection,
   createStateFromPreset,
+  loadSession,
   loadState,
   moveSectionByIndex,
   normalizeState,
   removeSectionById,
+  saveSession,
   saveState,
   updateSectionField
 } from "./state.js";
 import { compileProject } from "./compiler.js";
 
 let state = loadState();
+let session = loadSession();
 let undoStack = [];
 let redoStack = [];
 let activeExportFile = "index.html";
 
+const presetSelect = document.getElementById("presetSelect");
+const fontSelect = document.getElementById("fontSelect");
 const siteTitleInput = document.getElementById("siteTitleInput");
 const accentInput = document.getElementById("accentInput");
 const bgInput = document.getElementById("bgInput");
@@ -32,67 +37,56 @@ const exportTabs = document.getElementById("exportTabs");
 const exportCode = document.getElementById("exportCode");
 const centerFloatingBox = document.getElementById("centerFloatingBox");
 
-function escapeAttrValue(value) {
-  return String(value ?? "")
+const authModal = document.getElementById("authModal");
+const authForm = document.getElementById("authForm");
+const authStatusPill = document.getElementById("authStatusPill");
+const authErrorMsg = document.getElementById("authErrorMsg");
+
+function escAttr(v) {
+  return String(v ?? "")
     .replaceAll("&", "&amp;")
     .replaceAll('"', "&quot;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
 }
 
-function ensureStudioControls() {
-  const settingsPanel = siteTitleInput?.closest(".panel");
-  if (settingsPanel && !document.getElementById("presetSelect")) {
-    const presetField = document.createElement("label");
-    presetField.className = "field";
-    presetField.innerHTML = `
-      <span>قالب البدء</span>
-      <select id="presetSelect">
-        ${Object.values(STARTER_PRESETS)
-          .map((preset) => `<option value="${escapeAttrValue(preset.id)}">${escapeAttrValue(preset.title)}</option>`)
-          .join("")}
-      </select>
-    `;
-
-    const fontField = document.createElement("label");
-    fontField.className = "field";
-    fontField.innerHTML = `
-      <span>نوع الخط</span>
-      <select id="fontSelect">
-        ${Object.values(FONT_PRESETS)
-          .map((font) => `<option value="${escapeAttrValue(font.id)}">${escapeAttrValue(font.label)}</option>`)
-          .join("")}
-      </select>
-    `;
-
-    const titleParent = siteTitleInput.parentElement;
-    if (titleParent) {
-      settingsPanel.insertBefore(presetField, titleParent);
-    } else {
-      settingsPanel.prepend(presetField);
-    }
-    settingsPanel.appendChild(fontField);
-
-    document.getElementById("presetSelect").addEventListener("change", (event) => {
-      const nextPreset = createStateFromPreset(event.target.value);
-      commit(() => {
-        state = normalizeState(nextPreset);
-      });
-    });
-
-    document.getElementById("fontSelect").addEventListener("change", (event) => {
-      commit(() => {
-        state.fontPreset = event.target.value;
-      });
-    });
+function populateSelectOptions() {
+  if (presetSelect && !presetSelect.options.length) {
+    presetSelect.innerHTML = Object.values(STARTER_PRESETS)
+      .map((p) => `<option value="${escAttr(p.id)}">${escAttr(p.title)}</option>`)
+      .join("");
   }
+  if (fontSelect && !fontSelect.options.length) {
+    fontSelect.innerHTML = Object.values(FONT_PRESETS)
+      .map((f) => `<option value="${escAttr(f.id)}">${escAttr(f.label)}</option>`)
+      .join("");
+  }
+}
+
+function renderAuthStatus() {
+  if (!authStatusPill) return;
+  if (session) {
+    authStatusPill.textContent = `${session.name} • ${session.role}`;
+  } else {
+    authStatusPill.textContent = "وضع الضيف";
+  }
+}
+
+function openAuthModal() {
+  if (!authModal) return;
+  const nameEl = document.getElementById("authNameInput");
+  const emailEl = document.getElementById("authEmailInput");
+  const roleEl = document.getElementById("authRoleSelect");
+  if (nameEl) nameEl.value = session?.name || "";
+  if (emailEl) emailEl.value = session?.email || "";
+  if (roleEl) roleEl.value = session?.role || "مدير النظام";
+  if (authErrorMsg) authErrorMsg.textContent = "";
+  authModal.classList.add("open");
 }
 
 function commit(mutator) {
   undoStack.push(JSON.stringify(state));
-  if (undoStack.length > MAX_HISTORY) {
-    undoStack.shift();
-  }
+  if (undoStack.length > MAX_HISTORY) undoStack.shift();
   redoStack = [];
   mutator();
   state = saveState(state);
@@ -100,7 +94,7 @@ function commit(mutator) {
 }
 
 function getSelectedSection() {
-  return state.sections.find((sec) => sec.id === state.selectedId) || state.sections[0] || null;
+  return state.sections.find((s) => s.id === state.selectedId) || state.sections[0] || null;
 }
 
 function renderSectionsList() {
@@ -114,35 +108,29 @@ function renderSectionsList() {
     row.style.opacity = isHidden ? "0.62" : "1";
 
     const label = SECTION_LABELS[sec.type] || sec.type;
-    const statusSuffix = isHidden ? " (مخفي)" : "";
-
     row.innerHTML = `
-      <span>${escapeAttrValue(label + statusSuffix)}</span>
+      <span>${escAttr(label + (isHidden ? " (مخفي)" : ""))}</span>
       <div class="sec-actions">
-        <button class="icon-btn" data-act="up" type="button" title="تحريك لأعلى">↑</button>
-        <button class="icon-btn" data-act="down" type="button" title="تحريك لأسفل">↓</button>
-        <button class="icon-btn" data-act="dup" type="button" title="تكرار القسم">⧉</button>
-        <button class="icon-btn" data-act="del" type="button" title="حذف القسم">×</button>
+        <button class="icon-btn" data-act="up" type="button" title="أعلى">↑</button>
+        <button class="icon-btn" data-act="down" type="button" title="أسفل">↓</button>
+        <button class="icon-btn" data-act="dup" type="button" title="تكرار">⧉</button>
+        <button class="icon-btn" data-act="del" type="button" title="حذف">×</button>
       </div>
     `;
 
-    row.addEventListener("click", (event) => {
-      const target = event.target instanceof Element ? event.target.closest("[data-act]") : null;
+    row.addEventListener("click", (e) => {
+      const target = e.target instanceof Element ? e.target.closest("[data-act]") : null;
       const act = target?.getAttribute("data-act");
-
       if (!act) {
         state.selectedId = sec.id;
         render();
         return;
       }
-
-      event.stopPropagation();
+      e.stopPropagation();
       commit(() => {
-        if (act === "up") {
-          moveSectionByIndex(state.sections, idx, "up");
-        } else if (act === "down") {
-          moveSectionByIndex(state.sections, idx, "down");
-        } else if (act === "dup") {
+        if (act === "up") moveSectionByIndex(state.sections, idx, "up");
+        else if (act === "down") moveSectionByIndex(state.sections, idx, "down");
+        else if (act === "dup") {
           const copy = cloneSection(sec);
           copy.heading = `${sec.heading} (نسخة)`;
           state.sections.splice(idx + 1, 0, copy);
@@ -161,94 +149,73 @@ function renderSectionsList() {
 function renderInspector() {
   if (!inspectorBody) return;
   const sec = getSelectedSection();
-
   if (!sec) {
     inspectorBody.innerHTML = "<p>اختر قسماً للتعديل.</p>";
     return;
   }
 
-  const currentLayout = sec.layout || LAYOUT_MODES.STACKED;
-  const isVisible = sec.visible !== false;
+  const layout = sec.layout || LAYOUT_MODES.STACKED;
+  const visible = sec.visible !== false;
 
   inspectorBody.innerHTML = `
     <label class="field">
       <span>نمط عرض القسم</span>
       <select id="insLayout">
-        <option value="stacked" ${currentLayout === "stacked" ? "selected" : ""}>متراص (Stacked)</option>
-        <option value="grid" ${currentLayout === "grid" ? "selected" : ""}>شبكة بطاقات (Grid)</option>
-        <option value="compact" ${currentLayout === "compact" ? "selected" : ""}>مضغوط (Compact)</option>
+        <option value="stacked" ${layout === "stacked" ? "selected" : ""}>متراص (Stacked)</option>
+        <option value="grid" ${layout === "grid" ? "selected" : ""}>شبكة بطاقات (Grid)</option>
+        <option value="compact" ${layout === "compact" ? "selected" : ""}>مضغوط (Compact)</option>
       </select>
     </label>
-    <label class="field" style="flex-direction: row; align-items: center; gap: 8px; cursor: pointer;">
-      <input id="insVisible" type="checkbox" ${isVisible ? "checked" : ""} style="width: auto;" />
+    <label class="field field-check">
+      <input id="insVisible" type="checkbox" ${visible ? "checked" : ""} />
       <span>إظهار القسم في الصفحة</span>
     </label>
     <label class="field">
       <span>العنوان</span>
-      <input id="insHeading" type="text" value="${escapeAttrValue(sec.heading)}" />
+      <input id="insHeading" type="text" value="${escAttr(sec.heading)}" />
     </label>
     <label class="field">
       <span>النص</span>
-      <textarea id="insBody">${escapeAttrValue(sec.body)}</textarea>
+      <textarea id="insBody">${escAttr(sec.body)}</textarea>
     </label>
     <label class="field">
       <span>نص الزر</span>
-      <input id="insCta" type="text" value="${escapeAttrValue(sec.cta || "")}" />
+      <input id="insCta" type="text" value="${escAttr(sec.cta || "")}" />
     </label>
     <label class="field">
       <span>العناصر (سطر لكل عنصر)</span>
-      <textarea id="insItems">${escapeAttrValue((sec.items || []).join("\n"))}</textarea>
+      <textarea id="insItems">${escAttr((sec.items || []).join("\n"))}</textarea>
     </label>
   `;
 
-  document.getElementById("insLayout")?.addEventListener("change", (event) => {
-    commit(() => {
-      updateSectionField(sec, "layout", event.target.value);
-    });
+  document.getElementById("insLayout")?.addEventListener("change", (e) => {
+    commit(() => updateSectionField(sec, "layout", e.target.value));
   });
-
-  document.getElementById("insVisible")?.addEventListener("change", (event) => {
-    commit(() => {
-      updateSectionField(sec, "visible", event.target.checked);
-    });
+  document.getElementById("insVisible")?.addEventListener("change", (e) => {
+    commit(() => updateSectionField(sec, "visible", e.target.checked));
   });
-
-  document.getElementById("insHeading")?.addEventListener("input", (event) => {
-    commit(() => {
-      updateSectionField(sec, "heading", event.target.value);
-    });
+  document.getElementById("insHeading")?.addEventListener("input", (e) => {
+    commit(() => updateSectionField(sec, "heading", e.target.value));
   });
-
-  document.getElementById("insBody")?.addEventListener("input", (event) => {
-    commit(() => {
-      updateSectionField(sec, "body", event.target.value);
-    });
+  document.getElementById("insBody")?.addEventListener("input", (e) => {
+    commit(() => updateSectionField(sec, "body", e.target.value));
   });
-
-  document.getElementById("insCta")?.addEventListener("input", (event) => {
-    commit(() => {
-      updateSectionField(sec, "cta", event.target.value);
-    });
+  document.getElementById("insCta")?.addEventListener("input", (e) => {
+    commit(() => updateSectionField(sec, "cta", e.target.value));
   });
-
-  document.getElementById("insItems")?.addEventListener("input", (event) => {
-    commit(() => {
-      updateSectionField(sec, "items", event.target.value);
-    });
+  document.getElementById("insItems")?.addEventListener("input", (e) => {
+    commit(() => updateSectionField(sec, "items", e.target.value));
   });
 }
 
 function renderExportModal() {
   if (!exportModal || !exportTabs || !exportCode) return;
   const { files } = compileProject(state);
-  const fileNames = Object.keys(files);
-
-  if (!fileNames.includes(activeExportFile)) {
-    activeExportFile = fileNames[0] || "index.html";
-  }
+  const names = Object.keys(files);
+  if (!names.includes(activeExportFile)) activeExportFile = names[0] || "index.html";
 
   exportTabs.innerHTML = "";
-  fileNames.forEach((name) => {
+  names.forEach((name) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "btn btn-ghost" + (name === activeExportFile ? " active" : "");
@@ -263,63 +230,54 @@ function renderExportModal() {
   exportCode.textContent = files[activeExportFile] || "";
 }
 
-function downloadFile(fileName, content) {
+function downloadFile(name, content) {
   const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
   const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  link.click();
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
 function render() {
-  ensureStudioControls();
+  populateSelectOptions();
+  renderAuthStatus();
 
+  if (presetSelect) presetSelect.value = state.presetId || "landing";
+  if (fontSelect) fontSelect.value = state.fontPreset || "system";
   if (siteTitleInput) siteTitleInput.value = state.siteTitle;
   if (accentInput) accentInput.value = state.accent;
   if (bgInput) bgInput.value = state.bg;
-
-  const presetSelect = document.getElementById("presetSelect");
-  const fontSelect = document.getElementById("fontSelect");
-  if (presetSelect) presetSelect.value = state.presetId || "landing";
-  if (fontSelect) fontSelect.value = state.fontPreset || "system";
 
   renderSectionsList();
   renderInspector();
 
   const compiled = compileProject(state);
-  if (previewFrame) {
-    previewFrame.srcdoc = compiled.previewDoc;
-  }
-
-  if (exportModal?.classList.contains("open")) {
-    renderExportModal();
-  }
+  if (previewFrame) previewFrame.srcdoc = compiled.previewDoc;
+  if (exportModal?.classList.contains("open")) renderExportModal();
 }
 
-siteTitleInput?.addEventListener("input", (event) => {
+presetSelect?.addEventListener("change", (e) => {
+  const nextPreset = createStateFromPreset(e.target.value);
   commit(() => {
-    state.siteTitle = event.target.value;
+    state = normalizeState(nextPreset);
   });
 });
 
-accentInput?.addEventListener("input", (event) => {
+fontSelect?.addEventListener("change", (e) => {
   commit(() => {
-    state.accent = event.target.value;
+    state.fontPreset = e.target.value;
   });
 });
 
-bgInput?.addEventListener("input", (event) => {
-  commit(() => {
-    state.bg = event.target.value;
-  });
-});
+siteTitleInput?.addEventListener("input", (e) => commit(() => { state.siteTitle = e.target.value; }));
+accentInput?.addEventListener("input", (e) => commit(() => { state.accent = e.target.value; }));
+bgInput?.addEventListener("input", (e) => commit(() => { state.bg = e.target.value; }));
 
 document.querySelectorAll("[data-add]").forEach((btn) => {
   btn.addEventListener("click", () => {
-    const type = btn.getAttribute("data-add");
-    const nextSection = createSection(type);
+    const nextSection = createSection(btn.getAttribute("data-add"));
     commit(() => {
       state.sections.push(nextSection);
       state.selectedId = nextSection.id;
@@ -331,9 +289,7 @@ document.querySelectorAll(".vp-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".vp-btn").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
-    if (previewFrame) {
-      previewFrame.style.width = btn.getAttribute("data-viewport") || "100%";
-    }
+    if (previewFrame) previewFrame.style.width = btn.getAttribute("data-viewport") || "100%";
   });
 });
 
@@ -353,6 +309,34 @@ document.getElementById("redoBtn")?.addEventListener("click", () => {
   render();
 });
 
+document.getElementById("openAuthBtn")?.addEventListener("click", openAuthModal);
+document.getElementById("closeAuthBtn")?.addEventListener("click", () => authModal?.classList.remove("open"));
+
+authForm?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = document.getElementById("authNameInput")?.value.trim() || "";
+  const email = document.getElementById("authEmailInput")?.value.trim() || "";
+  const pass = document.getElementById("authPasswordInput")?.value || "";
+  const role = document.getElementById("authRoleSelect")?.value || "مدير النظام";
+
+  if (!name || !email || pass.length < 4) {
+    if (authErrorMsg) authErrorMsg.textContent = "أدخل الاسم والبريد وكلمة مرور (4 أحرف على الأقل).";
+    return;
+  }
+
+  session = saveSession({ name, email, role });
+  if (authErrorMsg) authErrorMsg.textContent = "";
+  authModal?.classList.remove("open");
+  renderAuthStatus();
+});
+
+document.getElementById("logoutBtn")?.addEventListener("click", () => {
+  session = saveSession(null);
+  if (authErrorMsg) authErrorMsg.textContent = "";
+  authModal?.classList.remove("open");
+  renderAuthStatus();
+});
+
 document.getElementById("exportBtn")?.addEventListener("click", () => {
   exportModal?.classList.add("open");
   renderExportModal();
@@ -364,9 +348,8 @@ document.getElementById("closeExportBtn")?.addEventListener("click", () => {
 
 document.getElementById("copyFileBtn")?.addEventListener("click", async () => {
   const { files } = compileProject(state);
-  const text = files[activeExportFile] || "";
   if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(files[activeExportFile] || "");
   }
 });
 
@@ -377,9 +360,7 @@ document.getElementById("downloadFileBtn")?.addEventListener("click", () => {
 
 document.getElementById("downloadAllBtn")?.addEventListener("click", () => {
   const { files } = compileProject(state);
-  Object.entries(files).forEach(([name, content]) => {
-    downloadFile(name, content);
-  });
+  Object.entries(files).forEach(([name, content]) => downloadFile(name, content));
 });
 
 document.getElementById("closeCenterBtn")?.addEventListener("click", () => {
