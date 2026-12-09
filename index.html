@@ -1,10 +1,441 @@
-        <div id="addSectionGrid" class="add-grid">
-          <button class="btn btn-secondary" data-add="hero" type="button">+ واجهة رئيسية</button>
-          <button class="btn btn-secondary" data-add="about" type="button">+ نبذة وأرقام</button>
-          <button class="btn btn-secondary" data-add="gallery" type="button">+ معرض المواقع</button>
-          <button class="btn btn-secondary" data-add="capabilities" type="button">+ الخبرات البرمجية</button>
-          <button class="btn btn-secondary" data-add="standards" type="button">+ معايير الجودة</button>
-          <button class="btn btn-secondary" data-add="pricing" type="button">+ باقات المواقع</button>
-          <button class="btn btn-secondary" data-add="faq" type="button">+ أسئلة شائعة</button>
-          <button class="btn btn-secondary" data-add="contact" type="button">+ طلب موقع وتواصل</button>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استوديو بناء المواقع | واجهة احترافية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    :root {
+      --bg-primary: #0B1120;
+      --bg-secondary: #111827;
+      --bg-card: rgba(30, 41, 59, 0.72);
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --accent-primary: #6366F1;
+      --accent-secondary: #10B981;
+      --accent-gold: #F59E0B;
+      --border-glass: rgba(148, 163, 184, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #1E1B4B, var(--bg-primary) 48%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.7;
+    }
+
+    /* الشريط العلوي */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 6%;
+      background: rgba(11, 17, 32, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-glass);
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #818CF8, #34D399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    nav {
+      display: flex;
+      gap: 1.8rem;
+    }
+
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.25s ease;
+    }
+
+    nav a:hover {
+      color: var(--text-main);
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 0.8rem;
+    }
+
+    .btn {
+      padding: 0.65rem 1.4rem;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary), #4F46E5);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(99, 102, 241, 0.5);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border-glass);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    /* القسم الرئيسي Hero */
+    .hero {
+      max-width: 1200px;
+      margin: 4rem auto 3rem;
+      padding: 0 6%;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34D399;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      margin-bottom: 1.2rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 1.2rem;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, #818CF8, #38BDF8, #34D399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 2rem;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    .hero-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* شبكة المميزات / القوالب */
+    .section {
+      max-width: 1200px;
+      margin: 4rem auto;
+      padding: 0 6%;
+    }
+
+    .section-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      margin-bottom: 2.2rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 1.8rem;
+      backdrop-filter: blur(12px);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(129, 140, 248, 0.5);
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.25rem 0.7rem;
+      border-radius: 6px;
+      background: rgba(99, 102, 241, 0.18);
+      color: #A5B4FC;
+      margin-bottom: 1rem;
+    }
+
+    .card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* شريط تخصيص الألوان المباشر */
+    .theme-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-glass);
+      border-radius: 14px;
+      padding: 1.2rem 1.8rem;
+      margin-top: 2rem;
+    }
+
+    .swatches {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .swatch:hover {
+      transform: scale(1.15);
+    }
+
+    /* نافذة الدخول ولوحة الإدارة */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #0F172A;
+      border: 1px solid var(--border-glass);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 420px;
+      padding: 2rem;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-box h2 {
+      margin-bottom: 0.4rem;
+    }
+
+    .modal-box p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 0.4rem;
+      color: #CBD5E1;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-glass);
+      background: #1E293B;
+      color: #fff;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--accent-primary);
+    }
+
+    footer {
+      text-align: center;
+      padding: 2.5rem 6%;
+      border-top: 1px solid var(--border-glass);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 4rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الهيدر -->
+  <header>
+    <div class="logo">WEBFORGE STUDIO</div>
+    <nav>
+      <a href="#features">المميزات</a>
+      <a href="#templates">القوالب</a>
+      <a href="#palette">نظام الألوان</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="btn btn-outline" id="openLoginBtn">دخول الإدارة</button>
+      <button class="btn btn-primary" id="startBuildBtn">ابدأ البناء</button>
+    </div>
+  </header>
+
+  <!-- الواجهة الرئيسية -->
+  <section class="hero">
+    <span class="badge">متوافق مع النشر المباشر على GitHub Pages</span>
+    <h1>أنشئ موقعك المتطور بتصميم <span>عصري وألوان احترافية</span></h1>
+    <p>منصة متكاملة لبناء المواقع التفاعلية، المتاجر، ولوحات التحكم بهوية بصرية متوازنة وأداء فائق السرعة دون تعقيد.</p>
+    <div class="hero-buttons">
+      <button class="btn btn-primary" onclick="document.getElementById('templates').scrollIntoView({behavior:'smooth'})">استكشف القوالب</button>
+      <button class="btn btn-outline" id="heroAdminBtn">فتح لوحة التحكم</button>
+    </div>
+  </section>
+
+  <!-- قسم المميزات -->
+  <section class="section" id="features">
+    <h2 class="section-title">لماذا هذا الهيكل البرمجي؟</h2>
+    <p class="section-subtitle">بنية نظيفة جاهزة للتوسع والربط مع ملفات CSS و JavaScript منفصلة</p>
+    <div class="grid">
+      <article class="card">
+        <span class="card-tag">تباين بصري 60-30-10</span>
+        <h3>نظام ألوان متوازن</h3>
+        <p>توزيع مدروس للخلفيات الداكنة والبطاقات الزجاجية مع ألوان إبراز تمنح وضوحاً عالياً وتجربة مريحة للعين.</p>
+      </article>
+      <article class="card">
+        <span class="card-tag">GitHub Ready</span>
+        <h3>جاهز للاستضافة الفورية</h3>
+        <p>ملف index.html قياسي يعمل مباشرة عند رفعه إلى مستودع GitHub وتفعيل GitHub Pages دون الحاجة لخوادم معقدة.</p>
+      </article>
+      <article class="card">
+        <span class="card-tag">Modular Architecture</span>
+        <h3>قابل للربط والتطوير</h3>
+        <p>مرتبط تلقائياً بملفات styles.css و App.js لتتمكن من فصل التنسيقات والمنطق البرمجي بكل مرونة.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- قسم تجربة الألوان -->
+  <section class="section" id="palette">
+    <h2 class="section-title">معاينة الألوان الاحترافية</h2>
+    <p class="section-subtitle">اختر اللون الأساسي للأزرار والعناصر التفاعلية لمعاينة الهوية فوراً</p>
+    <div class="theme-bar">
+      <div>
+        <strong>اختر لون الهوية البارز (Accent Color):</strong>
+      </div>
+      <div class="swatches">
+        <button class="swatch" style="background:#6366F1" data-accent="#6366F1" title="نيلي ملكي"></button>
+        <button class="swatch" style="background:#10B981" data-accent="#10B981" title="أخضر زمردي"></button>
+        <button class="swatch" style="background:#F59E0B" data-accent="#F59E0B" title="ذهبي دافئ"></button>
+        <button class="swatch" style="background:#EC4899" data-accent="#EC4899" title="وردي حديث"></button>
+        <button class="swatch" style="background:#06B6D4" data-accent="#06B6D4" title="سماوي تقني"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- نافذة تسجيل الدخول / كود التفعيل -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal-box">
+      <h2>بوابة الإدارة والتخصيص</h2>
+      <p>أدخل رمز التفعيل للوصول إلى أدوات تعديل الموقع</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="accessCode">رمز التفعيل</label>
+          <input type="password" id="accessCode" placeholder="••••••••" required />
         </div>
+        <div style="display:flex; gap:0.7rem; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" id="closeModalBtn">إلغاء</button>
+          <button type="submit" class="btn btn-primary">دخول</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <p>تم البناء بهيكل قياسي جاهز للنشر على GitHub Pages &copy; 2026</p>
+  </footer>
+
+  <script>
+    // تبديل الألوان الاحترافية مباشرة
+    document.querySelectorAll('.swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const color = btn.getAttribute('data-accent');
+        document.documentElement.style.setProperty('--accent-primary', color);
+      });
+    });
+
+    // التحكم بنافذة الدخول
+    const modal = document.getElementById('loginModal');
+    const openBtns = [document.getElementById('openLoginBtn'), document.getElementById('heroAdminBtn')];
+    const closeBtn = document.getElementById('closeModalBtn');
+
+    openBtns.forEach(btn => btn.addEventListener('click', () => modal.classList.add('active')));
+    closeBtn.addEventListener('click', () => modal.classList.remove('active'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('active');
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      alert('تم التحقق بنجاح! يمكنك ربط هذه الخطوة بملف App.js لفتح لوحة التحكم الكاملة.');
+      modal.classList.remove('active');
+    });
+  </script>
+  <script src="App.js"></script>
+</body>
+</html>
