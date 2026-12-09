@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>استوديو بناء المواقع | واجهة متحركة بألوان احترافية</title>
+  <title>استوديو المبرمجين العراقيين | بناء المواقع والحلول الرقمية</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
@@ -11,14 +11,14 @@
   <style>
     :root {
       --bg-base: #060913;
-      --bg-surface: rgba(15, 23, 42, 0.65);
+      --bg-surface: rgba(15, 23, 42, 0.68);
       --text-main: #F8FAFC;
       --text-muted: #94A3B8;
       --accent-1: #6366F1;
       --accent-2: #06B6D4;
       --accent-3: #10B981;
-      --glow-color: rgba(99, 102, 241, 0.35);
-      --border-light: rgba(255, 255, 255, 0.09);
+      --glow-color: rgba(99, 102, 241, 0.36);
+      --border-light: rgba(255, 255, 255, 0.1);
     }
 
     * {
@@ -38,23 +38,34 @@
       min-height: 100vh;
       overflow-x: hidden;
       line-height: 1.75;
-      position: relative;
     }
 
-    /* خلفية الهالات الضوئية المتحركة */
+    /* شريط تقدم التمرير في الأعلى */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+      z-index: 999;
+      transition: width 0.1s linear;
+    }
+
+    /* خلفية الهالات الضوئية */
     .ambient-bg {
       position: fixed;
       inset: 0;
       z-index: -1;
-      overflow: hidden;
       pointer-events: none;
+      overflow: hidden;
     }
 
     .orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(95px);
-      opacity: 0.45;
+      filter: blur(100px);
+      opacity: 0.42;
       animation: floatOrb 16s ease-in-out infinite alternate;
     }
 
@@ -72,39 +83,15 @@
       background: var(--accent-2);
       bottom: 5%;
       left: -100px;
-      animation-delay: -5s;
-    }
-
-    .orb-3 {
-      width: 320px;
-      height: 320px;
-      background: var(--accent-3);
-      top: 45%;
-      right: 35%;
-      opacity: 0.25;
-      animation-delay: -10s;
-    }
-
-    /* شبكة هندسية خفيفة في الخلفية */
-    .grid-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      background-image: 
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
-      pointer-events: none;
+      animation-delay: -6s;
     }
 
     @keyframes floatOrb {
       0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(-40px, 35px) scale(1.12); }
-      100% { transform: translate(30px, -25px) scale(0.95); }
+      100% { transform: translate(-35px, 40px) scale(1.1); }
     }
 
-    /* الشريط العلوي */
+    /* الهيدر */
     header {
       position: sticky;
       top: 0;
@@ -113,22 +100,20 @@
       justify-content: space-between;
       align-items: center;
       padding: 1rem 6%;
-      background: rgba(6, 9, 19, 0.72);
-      backdrop-filter: blur(18px);
+      background: rgba(6, 9, 19, 0.78);
+      backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border-light);
-      transition: all 0.3s ease;
     }
 
     .logo {
-      font-size: 1.45rem;
+      font-size: 1.35rem;
       font-weight: 900;
-      letter-spacing: 0.5px;
-      background: linear-gradient(135deg, #fff 20%, var(--accent-2) 60%, var(--accent-1) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.55rem;
+      background: linear-gradient(135deg, #fff, var(--accent-2), var(--accent-1));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .logo-dot {
@@ -142,130 +127,81 @@
 
     @keyframes pulseDot {
       0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.5); opacity: 0.6; }
+      50% { transform: scale(1.45); opacity: 0.6; }
     }
 
     nav {
       display: flex;
-      gap: 2rem;
+      gap: 1.8rem;
     }
 
     nav a {
       color: var(--text-muted);
       text-decoration: none;
       font-weight: 600;
-      position: relative;
-      padding: 0.25rem 0;
-      transition: color 0.3s ease;
-    }
-
-    nav a::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      right: 0;
-      width: 0;
-      height: 2px;
-      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
-      transition: width 0.3s ease;
+      transition: color 0.25s ease;
     }
 
     nav a:hover {
       color: #fff;
     }
 
-    nav a:hover::after {
-      width: 100%;
-    }
-
-    .nav-actions {
-      display: flex;
-      gap: 0.85rem;
-    }
-
-    /* الأزرار المتطورة */
     .btn {
-      position: relative;
-      padding: 0.7rem 1.5rem;
+      padding: 0.7rem 1.45rem;
       border-radius: 12px;
       border: none;
       font-weight: 700;
-      font-size: 0.95rem;
       cursor: pointer;
-      overflow: hidden;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
 
     .btn-primary {
       background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
       color: #fff;
-      box-shadow: 0 10px 25px -5px var(--glow-color);
-    }
-
-    /* تأثير اللمعان المتحرك على الزر */
-    .btn-primary::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: -100%;
-      width: 60%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-      transform: skewX(-25deg);
-      animation: shimmerBtn 4s infinite;
-    }
-
-    @keyframes shimmerBtn {
-      0%, 65% { left: -100%; }
-      100% { left: 160%; }
+      box-shadow: 0 10px 25px -6px var(--glow-color);
     }
 
     .btn-primary:hover {
-      transform: translateY(-3px) scale(1.02);
-      box-shadow: 0 16px 32px -4px var(--glow-color);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px -4px var(--glow-color);
     }
 
     .btn-outline {
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
       border: 1px solid var(--border-light);
-      backdrop-filter: blur(8px);
     }
 
     .btn-outline:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.25);
-      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.12);
     }
 
     /* القسم الرئيسي Hero */
     .hero {
       max-width: 1150px;
-      margin: 5rem auto 4rem;
+      margin: 4.5rem auto 3.5rem;
       padding: 0 6%;
       text-align: center;
     }
 
     .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
+      display: inline-block;
       padding: 0.4rem 1.1rem;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.05);
-      color: #E2E8F0;
-      font-size: 0.88rem;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34D399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
       font-weight: 700;
-      border: 1px solid var(--border-light);
-      margin-bottom: 1.5rem;
+      font-size: 0.9rem;
+      margin-bottom: 1.3rem;
       animation: fadeDown 0.8s ease forwards;
     }
 
     .hero h1 {
-      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-size: clamp(2.1rem, 4.8vw, 3.6rem);
       font-weight: 900;
-      line-height: 1.22;
-      margin-bottom: 1.3rem;
+      line-height: 1.25;
+      margin-bottom: 1.2rem;
       animation: fadeUp 0.9s ease forwards;
     }
 
@@ -274,250 +210,184 @@
       background-size: 250% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: gradientFlow 6s linear infinite;
+      animation: flowGrad 6s linear infinite;
     }
 
-    @keyframes gradientFlow {
+    @keyframes flowGrad {
       0% { background-position: 0% center; }
       100% { background-position: 250% center; }
     }
 
     .hero p {
-      max-width: 680px;
-      margin: 0 auto 2.3rem;
+      max-width: 700px;
+      margin: 0 auto 2rem;
       color: var(--text-muted);
-      font-size: 1.12rem;
+      font-size: 1.1rem;
       animation: fadeUp 1.1s ease forwards;
     }
 
-    .hero-buttons {
-      display: flex;
-      justify-content: center;
-      gap: 1rem;
-      flex-wrap: wrap;
-      animation: fadeUp 1.3s ease forwards;
-    }
-
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(24px); }
+      from { opacity: 0; transform: translateY(25px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
     @keyframes fadeDown {
-      from { opacity: 0; transform: translateY(-16px); }
+      from { opacity: 0; transform: translateY(-15px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* الأقسام والبطاقات التفاعلية */
+    /* الأقسام */
     .section {
       max-width: 1180px;
       margin: 5rem auto;
       padding: 0 6%;
     }
 
-    .section-header {
-      margin-bottom: 2.5rem;
-    }
-
     .section-title {
-      font-size: 1.95rem;
+      font-size: 1.9rem;
       font-weight: 800;
       margin-bottom: 0.4rem;
     }
 
     .section-subtitle {
       color: var(--text-muted);
+      margin-bottom: 2.2rem;
     }
 
+    /* قسم من نحن - شباب عراقيين من نقابة المبرمجين */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 24px;
+      padding: 2.2rem;
+      backdrop-filter: blur(16px);
+    }
+
+    .about-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 1.6rem;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--accent-2);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* حاوية الصورة المتحركة مع التمرير للأسفل */
+    .visual-frame {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border-light);
+      aspect-ratio: 16 / 10;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+    }
+
+    .visual-frame img {
+      width: 100%;
+      height: 118%;
+      object-fit: cover;
+      transform: translateY(-8%);
+      transition: transform 0.25s ease-out;
+    }
+
+    /* بطاقات المعرض والخدمات التي تنزل للأسفل */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
       gap: 1.6rem;
     }
 
-    /* بطاقة مع إضاءة تتبع حركة الماوس */
-    .spotlight-card {
-      position: relative;
+    .showcase-card {
       background: var(--bg-surface);
-      border-radius: 20px;
-      padding: 2rem;
       border: 1px solid var(--border-light);
-      backdrop-filter: blur(16px);
+      border-radius: 20px;
       overflow: hidden;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
+      backdrop-filter: blur(14px);
+      transition: transform 0.35s ease, border-color 0.35s ease;
     }
 
-    .spotlight-card::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(
-        450px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-        rgba(255, 255, 255, 0.11),
-        transparent 45%
-      );
-      opacity: 0;
-      transition: opacity 0.35s ease;
-      pointer-events: none;
-    }
-
-    .spotlight-card:hover::before {
-      opacity: 1;
-    }
-
-    .spotlight-card:hover {
+    .showcase-card:hover {
       transform: translateY(-7px);
-      border-color: rgba(255, 255, 255, 0.24);
+      border-color: rgba(255, 255, 255, 0.25);
     }
 
-    .icon-box {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      display: grid;
-      place-items: center;
-      font-size: 1.35rem;
-      margin-bottom: 1.2rem;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(6, 182, 212, 0.22));
-      border: 1px solid rgba(255, 255, 255, 0.12);
+    .showcase-card img {
+      width: 100%;
+      height: 195px;
+      object-fit: cover;
+      display: block;
     }
 
-    .spotlight-card h3 {
-      font-size: 1.28rem;
-      margin-bottom: 0.65rem;
+    .showcase-body {
+      padding: 1.5rem;
     }
 
-    .spotlight-card p {
+    .showcase-body h3 {
+      font-size: 1.22rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .showcase-body p {
       color: var(--text-muted);
-      font-size: 0.96rem;
+      font-size: 0.94rem;
     }
 
-    /* شريط الثيمات اللونية المتكاملة */
-    .theme-studio {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-light);
-      border-radius: 20px;
-      padding: 1.8rem 2rem;
-      backdrop-filter: blur(16px);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 1.5rem;
-    }
-
-    .theme-presets {
-      display: flex;
-      gap: 0.9rem;
-      flex-wrap: wrap;
-    }
-
-    .preset-btn {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.55rem 1rem;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border-light);
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.25s ease;
-    }
-
-    .preset-btn:hover, .preset-btn.active {
-      background: rgba(255, 255, 255, 0.14);
-      border-color: #fff;
-      transform: translateY(-2px);
-    }
-
-    .preset-dots {
-      display: flex;
-    }
-
-    .preset-dots span {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      margin-left: -4px;
-      border: 1px solid #060913;
-    }
-
-    /* كلاس الظهور التدريجي عند التمرير */
-    .reveal {
+    /* تحركات النزول والظهور عند التمرير */
+    .reveal-down {
       opacity: 0;
-      transform: translateY(32px);
+      transform: translateY(-35px);
       transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .reveal.visible {
+    .reveal-down.visible {
       opacity: 1;
       transform: translateY(0);
     }
 
-    /* نافذة الدخول */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.82);
-      backdrop-filter: blur(10px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 200;
-      padding: 1rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
-    }
-
-    .modal-backdrop.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .modal-box {
-      background: #0B1120;
+    /* قسم التواصل وبريد info */
+    .contact-box {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(6, 182, 212, 0.12));
       border: 1px solid var(--border-light);
       border-radius: 22px;
-      width: 100%;
-      max-width: 420px;
-      padding: 2.2rem;
-      transform: scale(0.92) translateY(15px);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+      padding: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
     }
 
-    .modal-backdrop.active .modal-box {
-      transform: scale(1) translateY(0);
-    }
-
-    .form-group {
-      margin: 1.2rem 0;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.9rem;
-      margin-bottom: 0.45rem;
-      color: #CBD5E1;
-    }
-
-    .form-group input {
-      width: 100%;
-      padding: 0.8rem 1rem;
-      border-radius: 12px;
-      border: 1px solid var(--border-light);
-      background: rgba(30, 41, 59, 0.7);
-      color: #fff;
-      outline: none;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .form-group input:focus {
-      border-color: var(--accent-2);
-      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2);
+    .mail-badge {
+      display: inline-block;
+      margin-top: 0.5rem;
+      padding: 0.45rem 1rem;
+      border-radius: 10px;
+      background: rgba(6, 9, 19, 0.75);
+      border: 1px solid var(--accent-2);
+      color: #67E8F9;
+      font-family: monospace;
+      font-size: 1rem;
     }
 
     footer {
@@ -529,239 +399,157 @@
       margin-top: 5rem;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 860px) {
+      .about-grid { grid-template-columns: 1fr; }
       nav { display: none; }
     }
   </style>
 </head>
 <body>
 
-  <!-- الخلفية الضوئية المتحركة -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
   <div class="ambient-bg">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
   </div>
-  <div class="grid-overlay"></div>
 
   <!-- الهيدر -->
   <header>
     <div class="logo">
       <span class="logo-dot"></span>
-      WEBFORGE STUDIO
+      IRAQ DEV GUILD
     </div>
     <nav>
-      <a href="#features">التقنيات البصرية</a>
-      <a href="#themes">استوديو الألوان</a>
-      <a href="#workflow">النشر على GitHub</a>
+      <a href="#about">من نحن</a>
+      <a href="#showcase">المشاريع والصور</a>
+      <a href="#contact">التواصل وبريد info</a>
     </nav>
-    <div class="nav-actions">
-      <button class="btn btn-outline" id="openLoginBtn">لوحة التحكم</button>
-      <button class="btn btn-primary" onclick="document.getElementById('themes').scrollIntoView()">جرب الألوان</button>
-    </div>
+    <a href="#contact" class="btn btn-primary" style="text-decoration:none;">تواصل معنا</a>
   </header>
 
-  <!-- القسم الرئيسي -->
+  <!-- الواجهة الرئيسية -->
   <section class="hero">
-    <div class="badge">✨ تصميم تفاعلي الجيل الجديد — جاهز لـ GitHub Pages</div>
-    <h1>واجهات رقمية تنبض بالحياة <br><span class="gradient-text">بألوان متناغمة وتحركات انسيابية</span></h1>
-    <p>تجربة بصرية متكاملة تجمع بين الزجاجية الحديثة، الإضاءة التفاعلية عند تحريك المؤشر، وتدرجات لونية مدروسة تمنح موقعك حضوراً احترافياً.</p>
-    <div class="hero-buttons">
-      <button class="btn btn-primary" id="heroStartBtn">تفعيل وضع الإدارة</button>
-      <button class="btn btn-outline" onclick="document.getElementById('features').scrollIntoView()">استكشاف التأثيرات</button>
+    <div class="badge">🇮🇶 فريق برمجي عراقي من نقابة المبرمجين</div>
+    <h1>نبني مواقع وأنظمة متطورة <br><span class="gradient-text">بتحركات انسيابية وهوية رقمية قوية</span></h1>
+    <p>نحن شباب عراقيون من نقابة المبرمجين نجمع بين هندسة الواجهات الحديثة، الأداء العالي، وتصميم الأنظمة الرقمية المتكاملة للشركات والمشاريع الناشئة.</p>
+    <div style="display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;">
+      <a href="#about" class="btn btn-primary" style="text-decoration:none;">تعرف على الفريق</a>
+      <a href="#showcase" class="btn btn-outline" style="text-decoration:none;">شاهد المعرض المتحرك</a>
     </div>
   </section>
 
-  <!-- قسم المميزات البصرية -->
-  <section class="section" id="features">
-    <div class="section-header reveal">
-      <h2 class="section-title">تأثيرات حركية وبصرية متطورة</h2>
-      <p class="section-subtitle">حرّك مؤشر الفأرة فوق البطاقات لملاحظة تفاعل الإضاءة والعمق البصري</p>
+  <!-- قسم من نحن: شباب عراقيين من نقابة المبرمجين -->
+  <section class="section reveal-down" id="about">
+    <h2 class="section-title">نحن شباب عراقيون من نقابة المبرمجين</h2>
+    <p class="section-subtitle">خبرة عملية في تطوير الويب، واجهات المستخدم التفاعلية، وإدارة المشاريع التقنية</p>
+
+    <div class="about-grid">
+      <div>
+        <h3 style="font-size:1.45rem; margin-bottom:0.8rem;">رؤية برمجية عراقية بمعايير حديثة</h3>
+        <p style="color:var(--text-muted);">
+          نعمل كفريق متكامل من المبرمجين والمصممين العراقيين المنتمين إلى نقابة المبرمجين؛ نطوّر مواقع تفاعلية، متاجر إلكترونية، لوحات تحكم، وحلول ويب قابلة للتوسع مع اهتمام دقيق بالتفاصيل البصرية وسرعة الاستجابة.
+        </p>
+
+        <div class="about-stats">
+          <div class="stat-box">
+            <div class="stat-number">+50</div>
+            <div class="stat-label">مشروع وواجهة</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-number">100%</div>
+            <div class="stat-label">استجابة وتوافق</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-number">24/7</div>
+            <div class="stat-label">دعم وتطوير مستمر</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="visual-frame">
+        <img id="parallaxImg" src="https://keytime.sa/wp-content/uploads/2025/07/2-4-1200x775.png" alt="بنية تحتية وأنظمة برمجية متطورة" />
+      </div>
     </div>
+  </section>
+
+  <!-- قسم الصور والبطاقات التي تنزل للأسفل أثناء التمرير -->
+  <section class="section" id="showcase">
+    <h2 class="section-title reveal-down">مسارات العمل والصور المتحركة</h2>
+    <p class="section-subtitle reveal-down">تظهر البطاقات والصور بانسيابية أثناء النزول للأسفل</p>
 
     <div class="grid">
-      <article class="spotlight-card reveal">
-        <div class="icon-box">✦</div>
-        <h3>إضاءة تتبع المؤشر (Spotlight)</h3>
-        <p>تتفاعل كل بطاقة مع حركة الماوس عبر هالة ضوئية ناعمة تمنح إحساساً بالعمق والواقعية دون التأثير على سرعة التصفح.</p>
+      <article class="showcase-card reveal-down">
+        <img src="https://perfectech-wd.com/wp-content/uploads/2016/10/web_development-perfectech.jpg" alt="تطوير وبرمجة المواقع" />
+        <div class="showcase-body">
+          <h3>تطوير المواقع التفاعلية</h3>
+          <p>بناء صفحات هبوط ومواقع متكاملة بأكواد نظيفة وحركات انتقال سلسة على مختلف الشاشات.</p>
+        </div>
       </article>
 
-      <article class="spotlight-card reveal">
-        <div class="icon-box">◈</div>
-        <h3>هالات لونية متدرجة (Ambient Orbs)</h3>
-        <p>خلفية ديناميكية تتنفس بهدوء وتغيّر ألوانها تلقائياً عند تبديل ثيم الموقع بالكامل بضغطة زر واحدة.</p>
+      <article class="showcase-card reveal-down">
+        <img src="https://keytime.sa/wp-content/uploads/2025/07/2-4-1200x775.png" alt="البنية التحتية والأنظمة" />
+        <div class="showcase-body">
+          <h3>هيكلة الأنظمة ولوحات التحكم</h3>
+          <p>تصميم لوحات إدارة وصلاحيات منظمة تدعم التوسع المستقبلي وسهولة الصيانة.</p>
+        </div>
       </article>
 
-      <article class="spotlight-card reveal">
-        <div class="icon-box">⚡</div>
-        <h3>حركة ظهور ذكية (Scroll Reveal)</h3>
-        <p>تظهر العناصر والأقسام بانسيابية مدروسة فور وصول المستخدم إليها باستخدام Intersection Observer عالي الأداء.</p>
+      <article class="showcase-card reveal-down">
+        <img src="https://ajeljobs.news/wp-content/uploads/2026/10/%D9%88%D8%B8%D8%A7%D8%A6%D9%81-%D9%85%D9%87%D9%86%D8%AF%D8%B3-%D8%A8%D8%B1%D9%85%D8%AC%D9%8A%D8%A7%D8%AA-%D9%81%D9%8A-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9.webp" alt="فريق عمل برمجي" />
+        <div class="showcase-body">
+          <h3>عمل جماعي وهوية احترافية</h3>
+          <p>تنسيق مستمر بين البرمجة والتصميم لضمان تجربة مستخدم واضحة ومقنعة.</p>
+        </div>
       </article>
     </div>
   </section>
 
-  <!-- استوديو تبديل الألوان الاحترافية -->
-  <section class="section" id="themes">
-    <div class="section-header reveal">
-      <h2 class="section-title">استوديو الثيمات اللونية الاحترافية</h2>
-      <p class="section-subtitle">اختر لوحة ألوان متكاملة لتحديث الخلفية، الأزرار، والإضاءة فوراً</p>
-    </div>
-
-    <div class="theme-studio reveal">
+  <!-- قسم البريد الرسمي info -->
+  <section class="section reveal-down" id="contact">
+    <div class="contact-box">
       <div>
-        <strong>اختر هوية الموقع اللونية:</strong>
-        <p style="color: var(--text-muted); font-size: 0.9rem;">تتغير جميع التدرجات والهالات الضوئية بتناغم فوري</p>
+        <h2 style="font-size:1.5rem; margin-bottom:0.35rem;">البريد الإلكتروني الرسمي للمشروع</h2>
+        <p style="color:var(--text-muted);">استخدم بريد <strong>info</strong> للتعريف الرسمي، الاستفسارات، وطلبات المشاريع.</p>
+        <div class="mail-badge">info@your-domain.com</div>
       </div>
-
-      <div class="theme-presets">
-        <button class="preset-btn active" data-theme="indigo">
-          <span class="preset-dots">
-            <span style="background:#6366F1"></span>
-            <span style="background:#06B6D4"></span>
-            <span style="background:#10B981"></span>
-          </span>
-          نيلي سيبراني
-        </button>
-
-        <button class="preset-btn" data-theme="emerald">
-          <span class="preset-dots">
-            <span style="background:#10B981"></span>
-            <span style="background:#34D399"></span>
-            <span style="background:#F59E0B"></span>
-          </span>
-          زمردي فاخر
-        </button>
-
-        <button class="preset-btn" data-theme="sunset">
-          <span class="preset-dots">
-            <span style="background:#F43F5E"></span>
-            <span style="background:#F59E0B"></span>
-            <span style="background:#8B5CF6"></span>
-          </span>
-          غروب ملكي
-        </button>
-
-        <button class="preset-btn" data-theme="ocean">
-          <span class="preset-dots">
-            <span style="background:#0EA5E9"></span>
-            <span style="background:#38BDF8"></span>
-            <span style="background:#A855F7"></span>
-          </span>
-          أزرق محيطي
-        </button>
-      </div>
+      <a href="mailto:info@your-domain.com" class="btn btn-primary" style="text-decoration:none;">مراسلة بريد info</a>
     </div>
   </section>
-
-  <!-- نافذة تسجيل الدخول -->
-  <div class="modal-backdrop" id="loginModal">
-    <div class="modal-box">
-      <h2 style="margin-bottom:0.3rem;">بوابة الإدارة السريعة</h2>
-      <p style="color:var(--text-muted); font-size:0.9rem;">أدخل رمز الوصول لفتح أدوات التعديل</p>
-      <form id="loginForm">
-        <div class="form-group">
-          <label for="accessCode">رمز التفعيل</label>
-          <input type="password" id="accessCode" placeholder="••••••••" required />
-        </div>
-        <div style="display:flex; gap:0.75rem; justify-content:flex-end;">
-          <button type="button" class="btn btn-outline" id="closeModalBtn">إغلاق</button>
-          <button type="submit" class="btn btn-primary">دخول</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
   <footer>
-    <p>مصمم بأحدث معايير CSS &amp; JavaScript — جاهز للنشر على GitHub Pages &copy; 2026</p>
+    <p>نحن شباب عراقيين من نقابة المبرمجين — جاهز للنشر على GitHub Pages &copy; 2026</p>
   </footer>
 
   <script>
-    // 1. تأثير تتبع المؤشر فوق البطاقات (Spotlight Effect)
-    document.querySelectorAll('.spotlight-card').forEach(card => {
-      card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        card.style.setProperty('--mouse-x', `${x}px`);
-        card.style.setProperty('--mouse-y', `${y}px`);
-      });
+    // 1. شريط تقدم التمرير وحركة الصورة البارالاكس عند النزول للأسفل
+    const progressBar = document.getElementById('scrollProgress');
+    const parallaxImg = document.getElementById('parallaxImg');
+
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      progressBar.style.width = `${progress}%`;
+
+      if (parallaxImg) {
+        const offset = Math.min(Math.max((scrollTop - 250) * 0.04, -12), 10);
+        parallaxImg.style.transform = `translateY(${offset}%)`;
+      }
     });
 
-    // 2. ظهور العناصر تدريجياً عند التمرير (Scroll Reveal)
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry, index) => {
+    // 2. ظهور العناصر والصور تدريجياً عند النزول للأسفل
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry, idx) => {
         if (entry.isIntersecting) {
           setTimeout(() => {
             entry.target.classList.add('visible');
-          }, index * 100);
+          }, idx * 110);
         }
       });
     }, { threshold: 0.12 });
 
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-    // 3. نظام تبديل الثيمات اللونية المتكاملة
-    const themes = {
-      indigo: {
-        base: '#060913',
-        a1: '#6366F1',
-        a2: '#06B6D4',
-        a3: '#10B981',
-        glow: 'rgba(99, 102, 241, 0.38)'
-      },
-      emerald: {
-        base: '#040D0A',
-        a1: '#10B981',
-        a2: '#059669',
-        a3: '#F59E0B',
-        glow: 'rgba(16, 185, 129, 0.38)'
-      },
-      sunset: {
-        base: '#0F0712',
-        a1: '#F43F5E',
-        a2: '#F59E0B',
-        a3: '#8B5CF6',
-        glow: 'rgba(244, 63, 94, 0.38)'
-      },
-      ocean: {
-        base: '#050B16',
-        a1: '#0EA5E9',
-        a2: '#6366F1',
-        a3: '#A855F7',
-        glow: 'rgba(14, 165, 233, 0.38)'
-      }
-    };
-
-    document.querySelectorAll('.preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const t = themes[btn.dataset.theme];
-        const root = document.documentElement.style;
-        root.setProperty('--bg-base', t.base);
-        root.setProperty('--accent-1', t.a1);
-        root.setProperty('--accent-2', t.a2);
-        root.setProperty('--accent-3', t.a3);
-        root.setProperty('--glow-color', t.glow);
-      });
-    });
-
-    // 4. نافذة تسجيل الدخول بحركة ناعمة
-    const modal = document.getElementById('loginModal');
-    [document.getElementById('openLoginBtn'), document.getElementById('heroStartBtn')].forEach(btn => {
-      btn.addEventListener('click', () => modal.classList.add('active'));
-    });
-
-    document.getElementById('closeModalBtn').addEventListener('click', () => modal.classList.remove('active'));
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) modal.classList.remove('active');
-    });
-
-    document.getElementById('loginForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      modal.classList.remove('active');
-      alert('تم تسجيل الدخول بنجاح!');
-    });
+    document.querySelectorAll('.reveal-down').forEach(el => revealObserver.observe(el));
   </script>
   <script src="App.js"></script>
 </body>
