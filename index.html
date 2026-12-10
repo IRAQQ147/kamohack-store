@@ -3,111 +3,129 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نقابة المبرمجين — شباب عراقيون</title>
+  <title>منشئ المواقع | شباب عراقيون من نقابة المبرمجين</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet" />
   <style>
     :root { --bg:#070b14; --card:#111827cc; --accent:#38bdf8; --accent2:#10b981; --text:#f8fafc; --muted:#94a3b8; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:'Cairo',sans-serif; scroll-behavior:smooth; }
-    body { background:radial-gradient(circle at top,#172554,var(--bg) 55%); color:var(--text); line-height:1.7; overflow-x:hidden; }
-    header { position:sticky; top:0; z-index:50; display:flex; justify-content:space-between; align-items:center; padding:1rem 6%; background:#070b14cc; backdrop-filter:blur(12px); border-bottom:1px solid #ffffff18; }
-    .logo { font-weight:800; color:var(--accent); font-size:1.2rem; }
-    nav a { color:var(--muted); text-decoration:none; margin-right:1.4rem; font-weight:700; }
-    nav a:hover { color:#fff; }
-    .hero { max-width:980px; margin:3.5rem auto 2.5rem; padding:0 6%; text-align:center; animation:dropIn .8s ease; }
-    .hero h1 { font-size:clamp(2rem,4.5vw,3.1rem); font-weight:800; margin-bottom:.8rem; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Cairo',sans-serif; }
+    body { background:radial-gradient(circle at top,#172554,var(--bg) 55%); color:var(--text); line-height:1.7; padding-bottom:3rem; }
+    header { display:flex; justify-content:space-between; align-items:center; padding:1rem 6%; background:#070b14cc; border-bottom:1px solid #ffffff18; }
+    .logo { font-weight:800; color:var(--accent); }
+    .hero { text-align:center; padding:3rem 6% 2rem; }
+    .hero h1 { font-size:clamp(1.8rem,4vw,2.8rem); font-weight:800; }
     .hero span { background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
-    .hero p { color:var(--muted); max-width:650px; margin:0 auto 1.4rem; }
-    .hero-banner { width:100%; max-height:320px; object-fit:cover; border-radius:18px; margin-top:1.8rem; border:1px solid #ffffff1a; }
-    .btn { display:inline-block; padding:.6rem 1.35rem; border-radius:10px; background:linear-gradient(90deg,var(--accent),var(--accent2)); color:#041019; font-weight:800; text-decoration:none; transition:.25s; }
-    .btn:hover { transform:translateY(-2px); }
-    .section { max-width:1100px; margin:3rem auto; padding:0 6%; }
-    .box, .card { background:var(--card); border:1px solid #ffffff16; border-radius:18px; backdrop-filter:blur(10px); }
-    .about { display:grid; grid-template-columns:1.1fr .9fr; gap:1.6rem; align-items:center; padding:1.6rem; }
-    .about img, .card img { width:100%; height:200px; object-fit:cover; border-radius:12px; display:block; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1.2rem; margin-top:1.2rem; }
-    .card { padding:1rem; transition:.3s; }
-    .card:hover { transform:translateY(-6px); border-color:var(--accent); }
-    .card h3 { margin:.8rem 0 .35rem; font-size:1.1rem; }
-    .card p { color:var(--muted); font-size:.9rem; }
-    .down { opacity:0; transform:translateY(-26px); transition:all .7s ease; }
-    .down.show { opacity:1; transform:translateY(0); }
-    footer { text-align:center; padding:1.8rem 6%; color:var(--muted); border-top:1px solid #ffffff14; margin-top:3rem; }
-    @keyframes dropIn { from{opacity:0;transform:translateY(-22px)} to{opacity:1;transform:translateY(0)} }
-    @media(max-width:768px){ .about{grid-template-columns:1fr;} nav{display:none;} }
+    .hero p { color:var(--muted); margin-top:.5rem; }
+    .builder { max-width:1100px; margin:1.5rem auto; padding:0 6%; display:grid; grid-template-columns:1fr 1.2fr; gap:1.5rem; }
+    .panel { background:var(--card); border:1px solid #ffffff18; border-radius:18px; padding:1.5rem; }
+    label { display:block; font-size:.9rem; color:var(--muted); margin:.8rem 0 .3rem; }
+    input, textarea { width:100%; padding:.65rem .9rem; border-radius:10px; border:1px solid #ffffff22; background:#0b1220; color:#fff; outline:none; }
+    input[type="color"] { height:42px; padding:3px; cursor:pointer; }
+    .btn { width:100%; margin-top:1.2rem; padding:.75rem; border:none; border-radius:10px; background:linear-gradient(90deg,var(--accent),var(--accent2)); color:#041019; font-weight:800; font-size:1rem; cursor:pointer; }
+    iframe { width:100%; height:420px; border:1px solid #ffffff22; border-radius:14px; background:#070b14; }
+    .steps { max-width:1100px; margin:2rem auto 0; padding:0 6%; }
+    .steps-box { background:var(--card); border:1px solid #ffffff18; border-radius:18px; padding:1.4rem 1.8rem; }
+    .steps-box ol { margin-right:1.3rem; color:var(--muted); margin-top:.5rem; }
+    @media(max-width:820px){ .builder{grid-template-columns:1fr;} }
   </style>
 </head>
 <body>
   <header>
-    <div class="logo">IQ DEVS</div>
-    <nav>
-      <a href="#about">من نحن</a>
-      <a href="#gallery">المعرض</a>
-      <a href="#mail">بريد info</a>
-    </nav>
-    <a href="#mail" class="btn">تواصل</a>
+    <div class="logo">IQ DEVS BUILDER</div>
+    <span style="color:var(--muted);font-size:.9rem;">نحن شباب عراقيون من نقابة المبرمجين</span>
   </header>
 
   <section class="hero">
-    <h1>نحن <span>شباب عراقيون من نقابة المبرمجين</span></h1>
-    <p>نطوّر مواقع وتطبيقات ويب حديثة بتحركات انسيابية وألوان احترافية تناسب المشاريع والأعمال الرقمية.</p>
-    <a href="#gallery" class="btn">شاهد الصور</a>
-    <img class="hero-banner" src="https://sympaweb.com/api/img/3/783.webp" alt="فريق مبرمجين وتطوير تقني" />
+    <h1>أنشئ <span>موقعك الخاص</span> خلال ثوانٍ</h1>
+    <p>أدخل بيانات مشروعك، شاهد المعاينة الحية، وحمّل ملف موقعك جاهزاً للنشر على GitHub.</p>
   </section>
 
-  <section class="section down" id="about">
-    <div class="box about">
-      <div>
-        <h2>فريق برمجي عراقي</h2>
-        <p style="color:var(--muted);margin:.6rem 0 1rem;">شباب عراقيون من نقابة المبرمجين نعمل على بناء واجهات تفاعلية، أنظمة ويب، وحلول رقمية متكاملة بسرعة ودقة.</p>
-        <a href="#mail" class="btn">تواصل عبر البريد</a>
-      </div>
-      <img src="https://keytime.sa/wp-content/uploads/2025/07/2-4-1200x775.png" alt="أنظمة وبرمجة" />
+  <section class="builder">
+    <!-- لوحة إدخال بيانات المستخدم -->
+    <div class="panel">
+      <h3>1. بيانات موقعك</h3>
+      <label>اسم الموقع أو المشروع</label>
+      <input id="siteName" value="شركة النهرين للتقنية" />
+
+      <label>وصف مختصر</label>
+      <textarea id="siteDesc" rows="3">نقدم حلول برمجية وتصميم مواقع احترافية بأحدث التقنيات.</textarea>
+
+      <label>البريد الرسمي (info)</label>
+      <input id="siteMail" value="info@alnahrain-tech.com" />
+
+      <label>اللون الأساسي للموقع</label>
+      <input id="siteColor" type="color" value="#38bdf8" />
+
+      <button class="btn" id="downloadBtn">تحميل ملف موقعي (index.html)</button>
+    </div>
+
+    <!-- شاشة المعاينة المباشرة -->
+    <div class="panel">
+      <h3 style="margin-bottom:.8rem;">2. المعاينة الحية للموقع</h3>
+      <iframe id="previewFrame" title="معاينة الموقع"></iframe>
     </div>
   </section>
 
-  <section class="section" id="gallery">
-    <h2 class="down">معرض الصور والأعمال</h2>
-    <div class="grid">
-      <article class="card down">
-        <img src="https://perfectech-wd.com/wp-content/uploads/2016/10/web_development-perfectech.jpg" alt="تطوير المواقع" />
-        <h3>تطوير الواجهات</h3>
-        <p>تصميم مواقع متجاوبة بحركات سلسة وأداء سريع.</p>
-      </article>
-      <article class="card down">
-        <img src="https://sympaweb.com/api/img/3/783.webp" alt="برمجة الأنظمة" />
-        <h3>برمجة الأنظمة</h3>
-        <p>بناء لوحات تحكم ومتاجر إلكترونية متكاملة.</p>
-      </article>
-      <article class="card down">
-        <img src="https://keytime.sa/wp-content/uploads/2025/07/2-4-1200x775.png" alt="البنية التحتية" />
-        <h3>حلول سحابية</h3>
-        <p>تهيئة المواقع للنشر السريع على GitHub والاستضافات.</p>
-      </article>
-      <article class="card down">
-        <img src="https://ajeljobs.news/wp-content/uploads/2026/10/%D9%88%D8%B8%D8%A7%D8%A6%D9%81-%D9%85%D9%87%D9%86%D8%AF%D8%B3-%D8%A8%D8%B1%D9%85%D8%AC%D9%8A%D8%A7%D8%AA-%D9%81%D9%8A-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9.webp" alt="فريق برمجي" />
-        <h3>عمل جماعي</h3>
-        <p>تنسيق برمجي وتقني لإخراج مشاريع احترافية.</p>
-      </article>
+  <!-- خطوات النشر للمستخدم -->
+  <section class="steps">
+    <div class="steps-box">
+      <h3>3. كيف ينشر المستخدم موقعه مجاناً على GitHub؟</h3>
+      <ol>
+        <li>يضغط على زر <strong>تحميل ملف موقعي (index.html)</strong> أعلاه.</li>
+        <li>ينشئ حساباً مجانياً على <strong>GitHub.com</strong> ثم يضغط <strong>New Repository</strong>.</li>
+        <li>يرفع ملف <strong>index.html</strong> داخل المستودع.</li>
+        <li>يدخل إلى <strong>Settings &gt; Pages</strong> ويختار فرع <strong>main</strong> ليحصل على رابط موقعه المباشر فوراً.</li>
+      </ol>
     </div>
   </section>
-
-  <section class="section down" id="mail">
-    <div class="box" style="padding:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
-      <div>
-        <h3>البريد الرسمي</h3>
-        <p style="color:var(--muted);">للاستفسارات: <strong style="color:var(--accent)">info@your-domain.com</strong></p>
-      </div>
-      <a href="mailto:info@your-domain.com" class="btn">إرسال بريد</a>
-    </div>
-  </section>
-
-  <footer>نحن شباب عراقيين من نقابة المبرمجين &copy; 2026</footer>
 
   <script>
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); });
-    }, { threshold: 0.12 });
-    document.querySelectorAll('.down').forEach(el => io.observe(el));
+    const inputs = ['siteName', 'siteDesc', 'siteMail', 'siteColor'].map(id => document.getElementById(id));
+    const frame = document.getElementById('previewFrame');
+
+    function buildUserSite() {
+      const [name, desc, mail, color] = inputs.map(el => el.value);
+      return `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>${name}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif}
+  body{background:#070b14;color:#f8fafc;text-align:center;padding:3rem 6%;line-height:1.8}
+  .card{max-width:750px;margin:auto;background:#111827;border:1px solid #ffffff1a;border-radius:20px;padding:2.5rem}
+  h1{color:${color};font-size:2.2rem;margin-bottom:.8rem}
+  p{color:#94a3b8;margin-bottom:1.6rem}
+  a{display:inline-block;padding:.7rem 1.6rem;border-radius:10px;background:${color};color:#041019;font-weight:800;text-decoration:none}
+  footer{margin-top:2rem;font-size:.85rem;color:#64748b}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>${name}</h1>
+    <p>${desc}</p>
+    <a href="mailto:${mail}">تواصل معنا: ${mail}</a>
+    <footer>تم الإنشاء بواسطة منصة شباب عراقيون من نقابة المبرمجين &copy; 2026</footer>
+  </div>
+</body>
+</html>`;
+    }
+
+    function updatePreview() {
+      frame.srcdoc = buildUserSite();
+    }
+
+    inputs.forEach(el => el.addEventListener('input', updatePreview));
+    updatePreview();
+
+    // تنزيل ملف index.html الجاهز للمستخدم
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      const blob = new Blob([buildUserSite()], { type: 'text/html;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'index.html';
+      link.click();
+    });
   </script>
 </body>
 </html>
