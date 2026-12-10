@@ -3,129 +3,200 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منشئ المواقع | شباب عراقيون من نقابة المبرمجين</title>
+  <title>IQ DEVS | شباب عراقيون من نقابة المبرمجين</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg:#070b14; --card:#111827cc; --accent:#38bdf8; --accent2:#10b981; --text:#f8fafc; --muted:#94a3b8; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:'Cairo',sans-serif; }
-    body { background:radial-gradient(circle at top,#172554,var(--bg) 55%); color:var(--text); line-height:1.7; padding-bottom:3rem; }
-    header { display:flex; justify-content:space-between; align-items:center; padding:1rem 6%; background:#070b14cc; border-bottom:1px solid #ffffff18; }
-    .logo { font-weight:800; color:var(--accent); }
-    .hero { text-align:center; padding:3rem 6% 2rem; }
-    .hero h1 { font-size:clamp(1.8rem,4vw,2.8rem); font-weight:800; }
+    :root { --bg:#060a14; --card:#0f172ad9; --accent:#38bdf8; --accent2:#10b981; --text:#f8fafc; --muted:#94a3b8; --line:#ffffff18; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Cairo',sans-serif; scroll-behavior:smooth; }
+    body { background:radial-gradient(circle at top,#172554,var(--bg) 50%); color:var(--text); line-height:1.75; overflow-x:hidden; }
+    header { position:sticky; top:0; z-index:50; display:flex; justify-content:space-between; align-items:center; padding:.9rem 6%; background:#060a14d9; backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
+    .logo { font-weight:800; color:var(--accent); font-size:1.2rem; }
+    nav a { color:var(--muted); text-decoration:none; margin-right:1.3rem; font-weight:700; font-size:.92rem; }
+    nav a:hover { color:#fff; }
+    .container { max-width:1120px; margin:0 auto; padding:0 6%; }
+    .hero { text-align:center; padding:3.5rem 0 2.5rem; animation:drop .8s ease; }
+    .badge { display:inline-block; padding:.3rem .9rem; border-radius:99px; background:#10b98122; color:#34d399; border:1px solid #10b98144; font-size:.85rem; font-weight:700; margin-bottom:.9rem; }
+    .hero h1 { font-size:clamp(1.9rem,4.2vw,3rem); font-weight:800; margin-bottom:.7rem; }
     .hero span { background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
-    .hero p { color:var(--muted); margin-top:.5rem; }
-    .builder { max-width:1100px; margin:1.5rem auto; padding:0 6%; display:grid; grid-template-columns:1fr 1.2fr; gap:1.5rem; }
-    .panel { background:var(--card); border:1px solid #ffffff18; border-radius:18px; padding:1.5rem; }
-    label { display:block; font-size:.9rem; color:var(--muted); margin:.8rem 0 .3rem; }
-    input, textarea { width:100%; padding:.65rem .9rem; border-radius:10px; border:1px solid #ffffff22; background:#0b1220; color:#fff; outline:none; }
-    input[type="color"] { height:42px; padding:3px; cursor:pointer; }
-    .btn { width:100%; margin-top:1.2rem; padding:.75rem; border:none; border-radius:10px; background:linear-gradient(90deg,var(--accent),var(--accent2)); color:#041019; font-weight:800; font-size:1rem; cursor:pointer; }
-    iframe { width:100%; height:420px; border:1px solid #ffffff22; border-radius:14px; background:#070b14; }
-    .steps { max-width:1100px; margin:2rem auto 0; padding:0 6%; }
-    .steps-box { background:var(--card); border:1px solid #ffffff18; border-radius:18px; padding:1.4rem 1.8rem; }
-    .steps-box ol { margin-right:1.3rem; color:var(--muted); margin-top:.5rem; }
-    @media(max-width:820px){ .builder{grid-template-columns:1fr;} }
+    .hero p { color:var(--muted); max-width:640px; margin:0 auto 1.4rem; }
+    .section { margin:3.2rem auto; }
+    .sec-head { margin-bottom:1.2rem; border-right:4px solid var(--accent); padding-right:.8rem; }
+    .sec-head h2 { font-size:1.5rem; font-weight:800; }
+    .sec-head p { color:var(--muted); font-size:.92rem; }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:1.6rem; backdrop-filter:blur(12px); }
+    .about-grid { display:grid; grid-template-columns:1.1fr .9fr; gap:1.5rem; align-items:center; }
+    .about-grid img, .gallery img { width:100%; height:200px; object-fit:cover; border-radius:14px; display:block; }
+    .gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:1.1rem; margin-top:1.2rem; }
+    .g-card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:.9rem; transition:.3s; }
+    .g-card:hover { transform:translateY(-5px); border-color:var(--accent); }
+    .g-card h4 { margin:.7rem 0 .25rem; font-size:1.05rem; }
+    .g-card p { color:var(--muted); font-size:.88rem; }
+    .builder-grid { display:grid; grid-template-columns:1fr 1.2fr; gap:1.4rem; }
+    label { display:block; font-size:.88rem; color:var(--muted); margin:.65rem 0 .25rem; }
+    input, textarea { width:100%; padding:.6rem .85rem; border-radius:10px; border:1px solid var(--line); background:#070c18; color:#fff; outline:none; }
+    input:focus, textarea:focus { border-color:var(--accent); }
+    input[type="color"] { height:40px; padding:3px; cursor:pointer; }
+    .btn { display:inline-block; padding:.6rem 1.25rem; border:none; border-radius:10px; background:linear-gradient(90deg,var(--accent),var(--accent2)); color:#041019; font-weight:800; text-decoration:none; cursor:pointer; transition:.25s; }
+    .btn:hover { transform:translateY(-2px); }
+    .btn-sm { padding:.38rem .8rem; font-size:.84rem; border-radius:8px; }
+    .btn-del { background:#ef4444; color:#fff; }
+    iframe { width:100%; height:350px; border:1px solid var(--line); border-radius:14px; background:#070b14; }
+    .sites-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:1rem; margin-top:1rem; }
+    .site-item { background:#070c18; border:1px solid var(--line); border-radius:14px; padding:1rem; }
+    .down { opacity:0; transform:translateY(-24px); transition:.7s ease; }
+    .down.show { opacity:1; transform:translateY(0); }
+    footer { text-align:center; padding:1.8rem 6%; color:var(--muted); border-top:1px solid var(--line); margin-top:3.5rem; font-size:.9rem; }
+    @keyframes drop { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+    @media(max-width:820px){ .about-grid,.builder-grid{grid-template-columns:1fr;} nav{display:none;} }
   </style>
 </head>
 <body>
   <header>
-    <div class="logo">IQ DEVS BUILDER</div>
-    <span style="color:var(--muted);font-size:.9rem;">نحن شباب عراقيون من نقابة المبرمجين</span>
+    <div class="logo">IQ DEVS STUDIO</div>
+    <nav>
+      <a href="#about">من نحن</a>
+      <a href="#gallery">المعرض</a>
+      <a href="#builder">أنشئ موقعك</a>
+      <a href="#sites">المواقع المنشأة</a>
+    </nav>
+    <a href="mailto:info@your-domain.com" class="btn btn-sm">info@your-domain.com</a>
   </header>
 
-  <section class="hero">
-    <h1>أنشئ <span>موقعك الخاص</span> خلال ثوانٍ</h1>
-    <p>أدخل بيانات مشروعك، شاهد المعاينة الحية، وحمّل ملف موقعك جاهزاً للنشر على GitHub.</p>
-  </section>
+  <main class="container">
+    <!-- 1. الواجهة الرئيسية -->
+    <section class="hero">
+      <div class="badge">🇮🇶 فريق برمجي عراقي</div>
+      <h1>نحن <span>شباب عراقيون من نقابة المبرمجين</span></h1>
+      <p>نبني مواقع وتطبيقات حديثة بألوان احترافية وتحركات انسيابية، ونتيح لك إنشاء موقعك الخاص مباشرة داخل منصتنا.</p>
+      <a href="#builder" class="btn">ابدأ إنشاء موقعك الآن</a>
+    </section>
 
-  <section class="builder">
-    <!-- لوحة إدخال بيانات المستخدم -->
-    <div class="panel">
-      <h3>1. بيانات موقعك</h3>
-      <label>اسم الموقع أو المشروع</label>
-      <input id="siteName" value="شركة النهرين للتقنية" />
+    <!-- 2. قسم من نحن -->
+    <section class="section down" id="about">
+      <div class="sec-head">
+        <h2>من نحن</h2>
+        <p>خبرة برمجية عراقية في تصميم المواقع والأنظمة التفاعلية</p>
+      </div>
+      <div class="panel about-grid">
+        <div>
+          <h3 style="margin-bottom:.6rem;">رؤية تقنية وهوية رقمية متكاملة</h3>
+          <p style="color:var(--muted);margin-bottom:1rem;">شباب عراقيون من نقابة المبرمجين نعمل على تطوير واجهات ويب عصرية، لوحات تحكم، وحلول رقمية متجاوبة مع جميع الشاشات بأعلى سرعة وأفضل تنسيق بصري.</p>
+          <a href="#gallery" class="btn">تصفح المعرض</a>
+        </div>
+        <img src="https://keytime.sa/wp-content/uploads/2025/07/2-4-1200x775.png" alt="أنظمة وبرمجة" />
+      </div>
+    </section>
 
-      <label>وصف مختصر</label>
-      <textarea id="siteDesc" rows="3">نقدم حلول برمجية وتصميم مواقع احترافية بأحدث التقنيات.</textarea>
+    <!-- 3. معرض الصور المتحركة -->
+    <section class="section" id="gallery">
+      <div class="sec-head down">
+        <h2>معرض الأعمال والصور</h2>
+        <p>نماذج من مجالات عملنا تظهر بانسيابية عند النزول للأسفل</p>
+      </div>
+      <div class="gallery">
+        <article class="g-card down">
+          <img src="https://perfectech-wd.com/wp-content/uploads/2016/10/web_development-perfectech.jpg" alt="تطوير المواقع" />
+          <h4>تطوير المواقع</h4>
+          <p>تصميم واجهات سريعة ومتناسقة الألوان.</p>
+        </article>
+        <article class="g-card down">
+          <img src="https://sympaweb.com/api/img/3/783.webp" alt="برمجة الأنظمة" />
+          <h4>برمجة الأنظمة</h4>
+          <p>بناء منصات ولوحات إدارة متكاملة.</p>
+        </article>
+        <article class="g-card down">
+          <img src="https://ajeljobs.news/wp-content/uploads/2026/10/%D9%88%D8%B8%D8%A7%D8%A6%D9%81-%D9%85%D9%87%D9%86%D8%AF%D8%B3-%D8%A8%D8%B1%D9%85%D8%AC%D9%8A%D8%A7%D8%AA-%D9%81%D9%8A-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9.webp" alt="فريق العمل" />
+          <h4>فريق احترافي</h4>
+          <p>عمل جماعي دقيق لتنفيذ المشاريع.</p>
+        </article>
+      </div>
+    </section>
 
-      <label>البريد الرسمي (info)</label>
-      <input id="siteMail" value="info@alnahrain-tech.com" />
+    <!-- 4. أداة إنشاء الموقع داخل موقعك -->
+    <section class="section down" id="builder">
+      <div class="sec-head">
+        <h2>أنشئ موقعك الخاص مباشرة</h2>
+        <p>أدخل تفاصيل موقعك ليُحفظ ويُعرض فوراً على منصتنا</p>
+      </div>
+      <div class="builder-grid">
+        <div class="panel">
+          <label>اسم الموقع</label>
+          <input id="sName" placeholder="مثال: شركة دجلة للحلول" />
+          <label>وصف الموقع</label>
+          <textarea id="sDesc" rows="2" placeholder="اكتب نبذة مختصرة..."></textarea>
+          <label>البريد الرسمي (info)</label>
+          <input id="sMail" placeholder="info@example.com" />
+          <label>لون الهوية</label>
+          <input id="sColor" type="color" value="#38bdf8" />
+          <button class="btn" id="createBtn" style="width:100%;margin-top:1rem;">إنشاء ونشر الموقع</button>
+        </div>
+        <div class="panel">
+          <h4 style="margin-bottom:.6rem;color:var(--muted);">المعاينة المباشرة</h4>
+          <iframe id="liveFrame" title="معاينة الموقع"></iframe>
+        </div>
+      </div>
+    </section>
 
-      <label>اللون الأساسي للموقع</label>
-      <input id="siteColor" type="color" value="#38bdf8" />
+    <!-- 5. قائمة المواقع المنشأة -->
+    <section class="section down" id="sites">
+      <div class="panel">
+        <h3>المواقع المنشأة على المنصة</h3>
+        <div class="sites-grid" id="sitesList"></div>
+      </div>
+    </section>
+  </main>
 
-      <button class="btn" id="downloadBtn">تحميل ملف موقعي (index.html)</button>
-    </div>
-
-    <!-- شاشة المعاينة المباشرة -->
-    <div class="panel">
-      <h3 style="margin-bottom:.8rem;">2. المعاينة الحية للموقع</h3>
-      <iframe id="previewFrame" title="معاينة الموقع"></iframe>
-    </div>
-  </section>
-
-  <!-- خطوات النشر للمستخدم -->
-  <section class="steps">
-    <div class="steps-box">
-      <h3>3. كيف ينشر المستخدم موقعه مجاناً على GitHub؟</h3>
-      <ol>
-        <li>يضغط على زر <strong>تحميل ملف موقعي (index.html)</strong> أعلاه.</li>
-        <li>ينشئ حساباً مجانياً على <strong>GitHub.com</strong> ثم يضغط <strong>New Repository</strong>.</li>
-        <li>يرفع ملف <strong>index.html</strong> داخل المستودع.</li>
-        <li>يدخل إلى <strong>Settings &gt; Pages</strong> ويختار فرع <strong>main</strong> ليحصل على رابط موقعه المباشر فوراً.</li>
-      </ol>
-    </div>
-  </section>
+  <footer>نحن شباب عراقيون من نقابة المبرمجين — للتواصل: info@your-domain.com &copy; 2026</footer>
 
   <script>
-    const inputs = ['siteName', 'siteDesc', 'siteMail', 'siteColor'].map(id => document.getElementById(id));
-    const frame = document.getElementById('previewFrame');
+    // تحركات الظهور عند النزول
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.down').forEach(el => io.observe(el));
 
-    function buildUserSite() {
-      const [name, desc, mail, color] = inputs.map(el => el.value);
-      return `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>${name}</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif}
-  body{background:#070b14;color:#f8fafc;text-align:center;padding:3rem 6%;line-height:1.8}
-  .card{max-width:750px;margin:auto;background:#111827;border:1px solid #ffffff1a;border-radius:20px;padding:2.5rem}
-  h1{color:${color};font-size:2.2rem;margin-bottom:.8rem}
-  p{color:#94a3b8;margin-bottom:1.6rem}
-  a{display:inline-block;padding:.7rem 1.6rem;border-radius:10px;background:${color};color:#041019;font-weight:800;text-decoration:none}
-  footer{margin-top:2rem;font-size:.85rem;color:#64748b}
-</style>
-</head>
-<body>
-  <div class="card">
-    <h1>${name}</h1>
-    <p>${desc}</p>
-    <a href="mailto:${mail}">تواصل معنا: ${mail}</a>
-    <footer>تم الإنشاء بواسطة منصة شباب عراقيون من نقابة المبرمجين &copy; 2026</footer>
-  </div>
-</body>
-</html>`;
+    // نظام إنشاء المواقع داخل الصفحة
+    const KEY = 'iq_devs_sites_v2';
+    const frame = document.getElementById('liveFrame');
+    const list = document.getElementById('sitesList');
+
+    const renderHtml = s => `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><style>
+      *{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif}
+      body{background:#060a14;color:#f8fafc;padding:2rem 5%;text-align:center;line-height:1.7}
+      .card{max-width:650px;margin:auto;background:#0f172a;border:1px solid #ffffff1a;border-radius:18px;padding:2rem}
+      h1{color:${s.color};margin-bottom:.6rem} p{color:#94a3b8;margin-bottom:1.2rem}
+      a{display:inline-block;padding:.5rem 1.2rem;border-radius:9px;background:${s.color};color:#041019;font-weight:800;text-decoration:none}
+    </style></head><body><div class="card"><h1>${s.name}</h1><p>${s.desc||'موقع تم إنشاؤه على المنصة'}</p>${s.mail?`<a href="mailto:${s.mail}">${s.mail}</a>`:''}</div></body></html>`;
+
+    const getSites = () => JSON.parse(localStorage.getItem(KEY) || '[]');
+    const saveSites = arr => localStorage.setItem(KEY, JSON.stringify(arr));
+
+    function drawList() {
+      const sites = getSites();
+      list.innerHTML = sites.length ? '' : '<p style="color:var(--muted);margin-top:.5rem;">لا توجد مواقع منشأة حالياً.</p>';
+      sites.forEach((s, i) => {
+        const el = document.createElement('div');
+        el.className = 'site-item';
+        el.innerHTML = `<h4 style="color:${s.color}">${s.name}</h4><p style="color:var(--muted);font-size:.86rem;margin:.3rem 0 .7rem;">${s.desc||'بدون وصف'}</p>
+          <div style="display:flex;gap:.5rem;"><button class="btn btn-sm" onclick="openSite(${i})">عرض</button><button class="btn btn-sm btn-del" onclick="delSite(${i})">حذف</button></div>`;
+        list.appendChild(el);
+      });
     }
 
-    function updatePreview() {
-      frame.srcdoc = buildUserSite();
-    }
+    window.openSite = i => { const s = getSites()[i]; if (s) frame.srcdoc = renderHtml(s); };
+    window.delSite = i => { const arr = getSites(); arr.splice(i, 1); saveSites(arr); drawList(); };
 
-    inputs.forEach(el => el.addEventListener('input', updatePreview));
-    updatePreview();
+    document.getElementById('createBtn').onclick = () => {
+      const name = document.getElementById('sName').value.trim();
+      if (!name) return alert('أدخل اسم الموقع أولاً');
+      const site = { name, desc: document.getElementById('sDesc').value.trim(), mail: document.getElementById('sMail').value.trim(), color: document.getElementById('sColor').value };
+      const arr = getSites(); arr.unshift(site); saveSites(arr); drawList();
+      frame.srcdoc = renderHtml(site);
+      document.getElementById('sName').value = ''; document.getElementById('sDesc').value = '';
+    };
 
-    // تنزيل ملف index.html الجاهز للمستخدم
-    document.getElementById('downloadBtn').addEventListener('click', () => {
-      const blob = new Blob([buildUserSite()], { type: 'text/html;charset=utf-8' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = 'index.html';
-      link.click();
-    });
+    drawList();
+    frame.srcdoc = renderHtml(getSites()[0] || { name: 'معاينة موقعك', desc: 'اكتب بياناتك في اليمين واضغط إنشاء ونشر', mail: 'info@your-domain.com', color: '#38bdf8' });
   </script>
 </body>
 </html>
